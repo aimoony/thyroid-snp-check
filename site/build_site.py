@@ -297,6 +297,9 @@ def build(cfg, analytics=True, seo=True):
 def build_simulator(cfg, data, analytics=True, seo=True):
     """The energy simulator page: no SNP data inside, only the shared SEO/analytics tags."""
     page = (SITE / "energy-model.html").read_text(encoding="utf-8")
+    # same support card as the report page; its icons get their own class because this
+    # page's .ico rule draws outline icons (fill:none) and would blank the brand logos
+    page = page.replace("<!--__DONATE__-->", support_html(cfg).replace('class="ico"', 'class="bico"'))
     page = page.replace("<!--__SEO__-->", seo_html(cfg, data, page, "energy-model.html",
                         "Thyroid energy simulator: where thyroid energy gets stuck") if seo else "")
     if analytics:

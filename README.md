@@ -34,10 +34,11 @@ visitor chooses to reveal it.
 | `snp_report.py` | Command-line version: builds an HTML report and CSVs locally |
 | `gene_coords_grch37.json` | Thyroid gene coordinates (GRCh37, from Ensembl) |
 | `site/template.html` | Website source |
+| `site/energy-model.html` | Energy simulator: symptoms, known deficiencies and situations, played out over 48 hours |
 | `site/build_site.py` | Builds `site/index.html` from the template and database |
 | `site/config.example.json` | Template for `site/config.json` (donation links, analytics) |
 | `snp_positions_grch37.json` | GRCh37 positions of report SNPs, for files that use their own IDs |
-| `docs/index.html` | Built, self-contained website, served by GitHub Pages |
+| `docs/index.html`, `docs/energy-model.html` | Built, self-contained website, served by GitHub Pages |
 
 ## Use it locally
 

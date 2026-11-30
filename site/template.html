@@ -103,6 +103,15 @@ details.reveal[open] summary{margin-bottom:10px}
 .site-head{border-bottom:1px solid var(--line);background:var(--card)}
 .site-head .in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px;font-weight:700}
 .site-head svg{width:26px;height:26px;fill:var(--accent)}
+.site-head .navlink{margin-left:auto;font-size:14px;font-weight:600;text-decoration:none;color:var(--accent);
+ padding:6px 12px;border:1px solid var(--line);border-radius:99px;white-space:nowrap}
+.promo{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);margin:16px 0 0;padding:14px 18px;
+ background:linear-gradient(90deg,var(--good-bg),var(--card) 70%)}
+.promo b{display:block;font-size:16px}.promo .small{display:block}
+.promo .go{margin-left:auto;font-weight:700;color:var(--accent);white-space:nowrap}
+.sim-cta{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:12px}
+.sim-cta b{display:block}
+@media (max-width:560px){.promo{flex-direction:column;align-items:flex-start}.promo .go{margin-left:0}}
 .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center;padding:24px 0 8px}
 .hero h1{font-size:36px;line-height:1.15;margin:0 0 12px;letter-spacing:-.01em}
 .lead{font-size:17px;color:var(--muted);margin:0 0 16px}
@@ -131,7 +140,10 @@ details.reveal[open] summary{margin-bottom:10px}
 .feat .n{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
 .priv{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .priv .card p{margin:4px 0 0;font-size:14px;color:var(--muted)}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px;align-items:center}
+.remember{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.remember input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+#saved-note{margin:-12px 0 16px}
 #report-wrap{display:none}
 #report-wrap.on{display:block}
 a{color:var(--accent)}
@@ -156,7 +168,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;font-si
 @media (max-width:820px){.hero{grid-template-columns:1fr;gap:20px}.hero h1{font-size:28px}}
 @media (max-width:560px){.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
  .actions .btn{padding:9px 10px;font-size:13.5px;text-align:center}
- .actions #dl-html{grid-column:1/-1}}
+ .actions #dl-html,.actions .remember{grid-column:1/-1}}
 @media print{.site-head,#landing,.donate{display:none!important}.print-only{display:block!important}}
 </style>
 <!--__ANALYTICS__-->
@@ -165,6 +177,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;font-si
 <header class="site-head"><div class="in">
  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 6c-3 0-4 3-6 3S4 8 4 14s4 10 8 10c2 0 3-2 4-4 1 2 2 4 4 4 4 0 8-4 8-10s-4-5-6-5-3-3-6-3z"/></svg>
  Thyroid SNP Check
+ <a class="navlink" href="energy-model.html">Energy simulator</a>
 </div></header>
 
 <main>
@@ -187,6 +200,11 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;font-si
    </label>
   </div>
  </section>
+ <a class="promo card" href="energy-model.html">
+  <div><b>New: where does your thyroid energy get stuck?</b>
+  <span class="small">Pick your symptoms or the deficiencies you know about (iron, B12, vitamin D, selenium…) and watch T4, T3, cortisol and your cells play out over two days.</span></div>
+  <span class="go">Open the simulator &rarr;</span>
+ </a>
 
  <h2>What you'll get</h2>
  <div class="example" id="example"></div>
@@ -206,7 +224,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;font-si
  <div class="grid3 tight faq">
   <div class="card feat"><h3>Which DNA tests work?</h3><p>Raw data from 23andMe (v3 to v5), AncestryDNA, MyHeritage, FamilyTreeDNA, Living DNA, Genes for Good, tellmeGen and Sano, as .txt, .csv, .zip or .gz. Sequencing VCF files (Nebula, Dante) aren't supported yet.</p></div>
   <div class="card feat"><h3>How do I get my raw data?</h3><p>Each company has a "download raw data" option in its account settings that gives you a .zip or .txt file. Load that file here; there's no need to unzip it.</p></div>
-  <div class="card feat"><h3>Is my DNA file uploaded?</h3><p>No. Your browser reads and analyses it on your device. There is no server to upload it to, and the page's security policy blocks it from sending your file's contents anywhere.</p></div>
+  <div class="card feat"><h3>Is my DNA file uploaded?</h3><p>No. Your browser reads and analyses it on your device. There is no server to upload it to, and the page's security policy blocks it from sending your file's contents anywhere. If you tick "Remember on this device", the results (not the file) are saved in this browser only.</p></div>
   <div class="card feat"><h3>Which thyroid genes are checked?</h3><p>DIO1 and DIO2 (T4 to T3 conversion), PDE8B, FOXE1 and VAV3 (TSH), PTPN22, CTLA4, SH2B3, TSHR and HLA-DQ2/DQ8 (Hashimoto's and Graves'), PTCSC3 and DIRC3 (nodules), plus selenium, iron, vitamin A/D and B12 genes.</p></div>
   <div class="card feat"><h3>What else is in the report?</h3><p>Common variants such as MTHFR, COMT, Factor V Leiden, HFE, APOE (hidden until you choose to see it) and drug-response genes, each with an evidence level and a plain-English note.</p></div>
   <div class="card feat"><h3>Is this a diagnosis?</h3><p>No. Consumer chips are research-grade and most of these SNPs have small effects. Use the report to ask better questions, and confirm anything important with your doctor and a clinical test.</p></div>
@@ -219,8 +237,10 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;font-si
   <button class="btn ghost dl-only" id="dl-print">Export as PDF</button>
   <button class="btn ghost dl-only" id="dl-csv">SNP table (CSV)</button>
   <button class="btn ghost dl-only" id="dl-region">All thyroid-gene SNPs (CSV)</button>
-  <button class="btn ghost" id="clear">Clear &amp; start over</button>
+  <button class="btn ghost" id="clear">Load another file</button>
+  <label class="remember" title="Saves the results (not your DNA file) in this browser only"><input type="checkbox" id="remember"> Remember on this device</label>
  </div>
+ <p class="small no-print" id="saved-note" hidden></p>
  <div id="report"></div>
 </div>
 
@@ -243,7 +263,8 @@ const COMP = {A: "T", T: "A", C: "G", G: "C"};
 const APOE_IDS = new Set(["rs429358", "rs7412"]);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-let LAST = null;   // results of the current run, held in memory only
+let LAST = null;   // results of the current run; saved to this browser only if the visitor ticks "Remember"
+const SAVE_KEY = "thyroidReport";
 
 // ------------------------------------------------------------------ landing content
 (function landing() {
@@ -501,6 +522,17 @@ function renderReport(res, rows, fileName) {
   }
   out.push(`</div>`);
 
+  // hand the conversion genotypes to the energy simulator (sessionStorage; never in a URL)
+  const simIds = {dio2: "rs225014", dio1a: "rs2235544", dio1b: "rs11206244"}, simGenes = {};
+  for (const [k, id] of Object.entries(simIds)) {
+    const r = rows.find(x => x.rsid === id);
+    if (r && r.gt && !["missing", "nocall", "check"].includes(r.status)) simGenes[k] = r.gt;
+  }
+  const simChips = Object.entries(simGenes).map(([k, g]) => chip("info", `${k === "dio2" ? "DIO2" : "DIO1"} ${simIds[k]}: ${g}`)).join(" ");
+  out.push(`<div class="card sim-cta no-print"><div><b>See what your conversion genes mean for your energy</b>` +
+    `<span class="small">${simChips || "Your chip didn't test the DIO variants the simulator uses."} Add symptoms or known deficiencies and watch two days play out.</span></div>` +
+    `<a class="btn" id="to-sim" href="energy-model.html" data-genes="${esc(JSON.stringify(simGenes))}">Open the energy simulator</a></div>`);
+
   const common = visible.filter(r => CAT[r.cat].group === "Common" &&
     ((["het", "hom"].includes(r.status) && r.evidence !== "limited") || r.status === "good"));
   if (common.length) out.push(`<h3>Other notable findings (moderate/strong evidence)</h3><div class="card"><ul class="find">${common.map(li).join("")}</ul></div>`);
@@ -559,7 +591,7 @@ $("dl-region").onclick = () => LAST && download("thyroid_gene_region_snps.csv", 
     .map(h => [...h, LAST.res.found.has(h[1]) ? "yes" : ""])]), "text/csv");
 $("dl-html").onclick = () => LAST && download("thyroid_snp_report.html",
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-  `<title>Thyroid SNP Report</title><style>${$("rcss").textContent}</style></head><body><main>${$("report").innerHTML}</main></body></html>`,
+  `<title>Thyroid SNP Report</title><style>${$("rcss").textContent}</style></head><body><main>${$("report").innerHTML.replace('href="energy-model.html"', `href="${esc(D.site.url)}energy-model.html"`)}</main></body></html>`,
   "text/html");
 // The browser's print dialog has a "Save as PDF" destination; the document title
 // becomes the suggested file name.
@@ -588,24 +620,75 @@ async function handle(file) {
     const res = parseGenome(text);
     if (res.total < 1000) throw new Error("This doesn't look like a raw DNA data file. Expected a 23andMe, AncestryDNA, MyHeritage or FTDNA raw data download.");
     if (res.build === "GRCh38") res.hits = [];   // gene coordinates are GRCh37
-    const rows = D.snps.map(s => {
-      const i = interpret(s, res.found.get(s.rsid));
-      const [chrom, pos] = res.pos.get(s.rsid) || ["", ""];
-      return {...s, ...i, chrom, pos};
-    });
-    LAST = {res, rows};
-    $("report").innerHTML = renderReport(res, rows, file.name);
-    $("landing").style.display = "none";
-    $("report-wrap").classList.add("on");
+    const saved = loadSaved();
+    showReport(res, file.name, new Date());
+    if (saved) saveReport();                     // they opted in before: keep the newest report
+    syncRemember();
     setStatus("");
-    window.scrollTo({top: 0});
   } catch (e) {
     console.error(e);
     setStatus(e.message || "Couldn't read that file.", true);
   }
 }
 
+function showReport(res, fileName, date) {
+  const rows = D.snps.map(s => {
+    const i = interpret(s, res.found.get(s.rsid));
+    const [chrom, pos] = res.pos.get(s.rsid) || ["", ""];
+    return {...s, ...i, chrom, pos};
+  });
+  LAST = {res, rows, fileName, date};
+  $("report").innerHTML = renderReport(res, rows, fileName);
+  $("landing").style.display = "none";
+  $("report-wrap").classList.add("on");
+  window.scrollTo({top: 0});
+}
+
+// ------------------------------------------------------------------ remember on this device (opt-in)
+// Stores the computed results, not the raw file: report-SNP genotypes and the thyroid-gene SNP list.
+function saveReport() {
+  if (!LAST) return false;
+  const {res} = LAST;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({v: 1, fileName: LAST.fileName, date: LAST.date.toISOString(),
+      res: {total: res.total, nocall: res.nocall, build: res.build, format: res.format, hits: res.hits,
+            found: [...res.found], pos: [...res.pos]}}));
+    return true;
+  } catch (e) { return false; }
+}
+function loadSaved() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+    if (!d || d.v !== 1) return null;
+    d.res.found = new Map(d.res.found); d.res.pos = new Map(d.res.pos); d.date = new Date(d.date);
+    return d;
+  } catch (e) { return null; }
+}
+function forgetSaved() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nothing stored */ } }
+function syncRemember() {
+  const saved = loadSaved(), on = !!saved && LAST && saved.fileName === LAST.fileName;
+  $("remember").checked = !!on;
+  const note = $("saved-note");
+  note.hidden = !on;
+  if (on) note.textContent = `Saved in this browser on ${saved.date.toLocaleDateString()}. It opens automatically next time. Untick to delete it.`;
+}
+$("remember").addEventListener("change", e => {
+  if (e.target.checked && !saveReport()) {
+    e.target.checked = false;
+    $("saved-note").hidden = false;
+    $("saved-note").textContent = "This browser won't let the page save data (for example in a private window).";
+    return;
+  }
+  if (!e.target.checked) forgetSaved();
+  syncRemember();
+});
+
 $("file").addEventListener("change", e => handle(e.target.files[0]));
+$("report").addEventListener("click", e => {
+  const a = e.target.closest("#to-sim");
+  if (!a) return;
+  try { sessionStorage.setItem("thyroidGenes", JSON.stringify({...JSON.parse(a.dataset.genes), from: "report"})); } catch (err) { /* simulator falls back to typical genes */ }
+});
 const drop = $("drop");
 ["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
@@ -613,6 +696,13 @@ drop.addEventListener("drop", e => handle(e.dataTransfer.files[0]));
 // stop a file dropped anywhere else from navigating the tab to it
 window.addEventListener("dragover", e => e.preventDefault());
 window.addEventListener("drop", e => e.preventDefault());
+
+(function reopen() {
+  const saved = loadSaved();
+  if (!saved) return;
+  showReport(saved.res, saved.fileName, saved.date);
+  syncRemember();
+})();
 
 // Example results on the landing page (made-up genotypes, rendered by the real report code)
 (function example() {

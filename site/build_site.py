@@ -29,6 +29,9 @@ it only holds public values:
              google-site-verification / msvalidate.01 meta tags that Google Search
              Console and Bing Webmaster Tools ask you to add. Empty values are skipped.
 
+The energy simulator (site/energy-model.html) is a second, self-contained page. It is
+copied to docs/energy-model.html with the same analytics and SEO tags.
+
 docs/ is what GitHub Pages serves (Settings > Pages > main /docs); the same
 index.html also works on any other static host. There is no server component: all
 analysis runs in the visitor's browser.
@@ -201,10 +204,11 @@ def features_html(data):
                    f'<p>{html.escape(t)}</p></div>' for n, h, t in cards)
 
 
-def seo_html(cfg, data, page):
+def seo_html(cfg, data, page, path="", og_alt="Thyroid SNP Check: a free thyroid gene report from your DNA raw data"):
     """Canonical link, social-preview (Open Graph / Twitter) tags, structured data and
     search-console verification tags, all derived from the page's own title/description."""
-    url = data["site"]["url"]
+    base = data["site"]["url"]
+    url = base.rstrip("/") + "/" + path if path else base
     title = html.unescape(re.search(r"<title>(.*?)</title>", page).group(1))
     desc = html.unescape(re.search(r'<meta name="description" content="(.*?)">', page).group(1))
     a = lambda v: html.escape(v, quote=True)
@@ -217,12 +221,12 @@ def seo_html(cfg, data, page):
             f'<meta property="og:url" content="{a(url)}">']
     card = "summary"
     if (DOCS / OG_IMAGE).exists():
-        img = url.rstrip("/") + "/" + OG_IMAGE
+        img = base.rstrip("/") + "/" + OG_IMAGE
         card = "summary_large_image"
         tags += [f'<meta property="og:image" content="{a(img)}">',
                  '<meta property="og:image:width" content="1200">',
                  '<meta property="og:image:height" content="630">',
-                 '<meta property="og:image:alt" content="Thyroid SNP Check: a free thyroid gene report from your DNA raw data">',
+                 f'<meta property="og:image:alt" content="{a(og_alt)}">',
                  f'<meta name="twitter:image" content="{a(img)}">']
     tags.insert(7, f'<meta name="twitter:card" content="{card}">')
     for engine, name in (("google", "google-site-verification"), ("bing", "msvalidate.01")):
@@ -231,7 +235,7 @@ def seo_html(cfg, data, page):
             tags.append(f'<meta name="{name}" content="{a(code)}">')
     ld = {
         "@context": "https://schema.org", "@type": "WebApplication",
-        "name": "Thyroid SNP Check", "url": url, "description": desc,
+        "name": title.split(" | ")[0] if path else "Thyroid SNP Check", "url": url, "description": desc,
         "applicationCategory": "HealthApplication", "operatingSystem": "Any (runs in a web browser)",
         "browserRequirements": "Requires JavaScript",
         "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
@@ -243,7 +247,7 @@ def seo_html(cfg, data, page):
     return "\n".join(tags)
 
 
-def apply_analytics(page, cfg):
+def apply_analytics(page, cfg, privacy=True):
     a = cfg.get("analytics") or {}
     provider, ident = (a.get("provider") or "").strip().lower(), (a.get("id") or "").strip()
     if not provider:
@@ -260,7 +264,7 @@ def apply_analytics(page, cfg):
                f"img-src data: blob:{img}; connect-src {spec['connect']};")
     page = page.replace(csp_old, csp_new)
     page = page.replace("<!--__ANALYTICS__-->", spec["tag"])
-    for old, new in PRIVACY_WITH_ANALYTICS:
+    for old, new in (PRIVACY_WITH_ANALYTICS if privacy else []):
         assert old in page, f"privacy text changed in template: {old[:50]}"
         page = page.replace(old, new.format(name=spec["name"]))
     return page, spec["name"]
@@ -290,6 +294,18 @@ def build(cfg, analytics=True, seo=True):
     return page, data, used
 
 
+def build_simulator(cfg, data, analytics=True, seo=True):
+    """The energy simulator page: no SNP data inside, only the shared SEO/analytics tags."""
+    page = (SITE / "energy-model.html").read_text(encoding="utf-8")
+    page = page.replace("<!--__SEO__-->", seo_html(cfg, data, page, "energy-model.html",
+                        "Thyroid energy simulator: where thyroid energy gets stuck") if seo else "")
+    if analytics:
+        page, _ = apply_analytics(page, cfg, privacy=False)
+    else:
+        page = page.replace("<!--__ANALYTICS__-->", "")
+    return page
+
+
 def to_preview(page):
     """claude.ai Artifact variant: the viewer supplies the document skeleton and its own
     sandbox (which blocks downloads and printing), so drop our skeleton/CSP and the
@@ -317,14 +333,19 @@ def main():
     DOCS.mkdir(exist_ok=True)
     (DOCS / ".nojekyll").touch()
     (DOCS / "index.html").write_text(page, encoding="utf-8")
+    sim = build_simulator(cfg, data)
+    (DOCS / "energy-model.html").write_text(sim, encoding="utf-8")
+    base = data["site"]["url"]
+    urls = [base, base.rstrip("/") + "/energy-model.html"]
     (DOCS / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f'  <url><loc>{html.escape(data["site"]["url"])}</loc></url>\n'
-        '</urlset>\n', encoding="utf-8")
+        + "".join(f'  <url><loc>{html.escape(u)}</loc></url>\n' for u in urls)
+        + '</urlset>\n', encoding="utf-8")
     print(f"Wrote {DOCS / 'index.html'} ({len(page) / 1024:.0f} KB, {len(SNPS)} SNPs, "
           f"{len(data['genes'])} genes, {len(data['positions'])} SNP positions; "
           f"config: {cfg_name or 'none'}; analytics: {used or 'off'})")
+    print(f"Wrote {DOCS / 'energy-model.html'} ({len(sim) / 1024:.0f} KB)")
     if args.preview:
         preview, _, _ = build(cfg, analytics=False, seo=False)
         Path(args.preview).write_text(to_preview(preview), encoding="utf-8")

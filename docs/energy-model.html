@@ -1,0 +1,1326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' https://gc.zgo.at; style-src 'unsafe-inline'; img-src data: blob: https://aimoony.goatcounter.com; connect-src https://aimoony.goatcounter.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Thyroid Energy Simulator | Thyroid SNP Check</title>
+<meta name="description" content="See where thyroid energy gets stuck: T4 to T3 conversion, your DIO1 and DIO2 genes, reverse T3, cortisol, iron and more. An interactive teaching model for people on T4, T3 or both.">
+<link rel="canonical" href="https://aimoony.github.io/thyroid-snp-check/energy-model.html">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Thyroid SNP Check">
+<meta property="og:title" content="Thyroid Energy Simulator | Thyroid SNP Check">
+<meta property="og:description" content="See where thyroid energy gets stuck: T4 to T3 conversion, your DIO1 and DIO2 genes, reverse T3, cortisol, iron and more. An interactive teaching model for people on T4, T3 or both.">
+<meta property="og:url" content="https://aimoony.github.io/thyroid-snp-check/energy-model.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://aimoony.github.io/thyroid-snp-check/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Thyroid energy simulator: where thyroid energy gets stuck">
+<meta name="twitter:image" content="https://aimoony.github.io/thyroid-snp-check/og-image.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Thyroid Energy Simulator", "url": "https://aimoony.github.io/thyroid-snp-check/energy-model.html", "description": "See where thyroid energy gets stuck: T4 to T3 conversion, your DIO1 and DIO2 genes, reverse T3, cortisol, iron and more. An interactive teaching model for people on T4, T3 or both.", "applicationCategory": "HealthApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://polyformproject.org/licenses/noncommercial/1.0.0/", "codeRepository": "https://github.com/aimoony/thyroid-snp-check", "inLanguage": "en"}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 6c-3 0-4 3-6 3S4 8 4 14s4 10 8 10c2 0 3-2 4-4 1 2 2 4 4 4 4 0 8-4 8-10s-4-5-6-5-3-3-6-3z' fill='%232f5d8a'/%3E%3C/svg%3E">
+<style>
+/* ======================================================= tokens */
+:root{color-scheme:light;
+ --bg:#f5f5f2;--card:#fff;--card-2:#f9f9f7;--ink:#141417;--muted:#5f5f67;--faint:#9a9aa2;--line:#e5e5e0;
+ --accent:#2f5d8a;--accent-ink:#fff;--ring:rgba(47,93,138,.26);
+ --s-cort:#2a78d6;--s-t3:#eb6834;--s-fuel:#1baf7a;--s-line:#52514e;
+ --b-ok:#e3f3e8;--t-ok:#1f6b37;--b-low:#ececf0;--t-low:#55555c;--b-drain:#fff0d2;--t-drain:#8a5a00;
+ --b-rescue:#efe6fb;--t-rescue:#6c2f91;--b-crash:#fde5e2;--t-crash:#a3261b;--b-over:#fde3ef;--t-over:#a01e5a;
+ --g-good:#1f8a46;--g-warn:#c98500;--g-bad:#d03b2f;
+ --glass:rgba(255,255,255,.75);--shadow:0 1px 2px rgba(20,20,30,.04),0 10px 30px rgba(20,20,30,.06);
+ --hero-a:#eaf1fa;--hero-b:#fdf0e8;--night:rgba(60,70,130,.075);--night-bar:#c3c8de;--night-bg:#eef0f8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+ --bg:#0f0f11;--card:#18181b;--card-2:#1e1e22;--ink:#ededf0;--muted:#a6a6ae;--faint:#6e6e77;--line:#2a2a30;
+ --accent:#8db8e0;--accent-ink:#0f1a24;--ring:rgba(141,184,224,.28);
+ --s-cort:#3987e5;--s-t3:#d95926;--s-fuel:#199e70;--s-line:#c3c2b7;
+ --b-ok:#152d1d;--t-ok:#86d29d;--b-low:#232328;--t-low:#b4b4bb;--b-drain:#342910;--t-drain:#f2c46b;
+ --b-rescue:#2b1f38;--t-rescue:#d3a6f2;--b-crash:#391a17;--t-crash:#ff9b90;--b-over:#371525;--t-over:#f59ac2;
+ --g-good:#4cc27a;--g-warn:#e0a53a;--g-bad:#f06b5f;
+ --glass:rgba(24,24,27,.75);--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+ --hero-a:#14202d;--hero-b:#2a1a12;--night:rgba(150,170,235,.07);--night-bar:#3b4160;--night-bg:#151927}}
+:root[data-theme="dark"]{color-scheme:dark;
+ --bg:#0f0f11;--card:#18181b;--card-2:#1e1e22;--ink:#ededf0;--muted:#a6a6ae;--faint:#6e6e77;--line:#2a2a30;
+ --accent:#8db8e0;--accent-ink:#0f1a24;--ring:rgba(141,184,224,.28);
+ --s-cort:#3987e5;--s-t3:#d95926;--s-fuel:#199e70;--s-line:#c3c2b7;
+ --b-ok:#152d1d;--t-ok:#86d29d;--b-low:#232328;--t-low:#b4b4bb;--b-drain:#342910;--t-drain:#f2c46b;
+ --b-rescue:#2b1f38;--t-rescue:#d3a6f2;--b-crash:#391a17;--t-crash:#ff9b90;--b-over:#371525;--t-over:#f59ac2;
+ --g-good:#4cc27a;--g-warn:#e0a53a;--g-bad:#f06b5f;
+ --glass:rgba(24,24,27,.75);--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+ --hero-a:#14202d;--hero-b:#2a1a12;--night:rgba(150,170,235,.07);--night-bar:#3b4160;--night-bg:#151927}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,-apple-system,"Segoe UI Variable","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:hidden}
+a{color:var(--accent)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:8px}
+.num{font-variant-numeric:tabular-nums}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+
+/* header */
+.site-head{position:sticky;top:0;z-index:30;background:var(--glass);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+.site-head .in{max-width:1200px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;text-decoration:none;color:var(--ink)}
+.brand svg{width:24px;height:24px;fill:var(--accent)}
+.tabs{display:flex;gap:4px;margin-left:auto;background:var(--card-2);border:1px solid var(--line);border-radius:99px;padding:3px}
+.tabs a{font-size:13.5px;font-weight:600;text-decoration:none;color:var(--muted);padding:5px 12px;border-radius:99px;white-space:nowrap}
+.tabs a[aria-current]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.icon-btn{border:1px solid var(--line);background:var(--card);width:34px;height:34px;border-radius:99px;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+main{max-width:1200px;margin:0 auto;padding:0 16px 72px}
+
+/* hero */
+.hero{margin:20px 0 0;padding:32px 32px 26px;border-radius:26px;border:1px solid var(--line);
+ background:radial-gradient(900px 300px at 0% 0%,var(--hero-a),transparent 70%),radial-gradient(700px 300px at 100% 100%,var(--hero-b),transparent 70%),var(--card)}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--b-drain);color:var(--t-drain);font-weight:650;font-size:12.5px;padding:4px 11px;border-radius:99px}
+.hero h1{font-size:44px;line-height:1.06;letter-spacing:-.028em;margin:14px 0 10px;max-width:760px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--s-t3),var(--t-crash));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:17.5px;color:var(--muted);margin:0;max-width:640px}
+.flow4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px;counter-reset:f}
+.flow4 div{display:flex;gap:10px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.flow4 .dot{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+.flow4 b{display:block;font-size:13.5px}.flow4 small{display:block;color:var(--muted);font-size:12.5px;line-height:1.3}
+
+h2{font-size:23px;letter-spacing:-.015em;margin:40px 0 4px}
+.h2sub{color:var(--muted);margin:0 0 14px;max-width:720px}
+
+/* gallery */
+.gal-group{margin-top:12px}
+.gal-group>p{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.sc{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 12px 10px;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.sc[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring),var(--shadow)}
+.sc b{font-size:14px;line-height:1.3}
+.sc .sub{font-size:12.5px;color:var(--muted);line-height:1.35}
+.sc svg.spark{width:100%;height:32px;margin:8px 0 6px;display:block}
+.sc .foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:auto}
+.sc .foot small{font-size:11.5px;color:var(--muted)}
+.vchip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:750;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.vchip .ico{width:12px;height:12px;stroke-width:2.6}
+
+/* lab */
+.lab{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start;margin-top:24px}
+.controls{position:sticky;top:68px;max-height:calc(100vh - 84px);overflow:auto;padding:4px 16px 14px;scrollbar-width:thin}
+.grp{border-bottom:1px solid var(--line);padding:12px 0}
+.grp:last-child{border-bottom:0}
+.grp summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.grp summary::-webkit-details-marker{display:none}
+.grp summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.grp:not([open]) summary::after{transform:rotate(-45deg)}
+.grp .body{display:grid;gap:13px;margin-top:12px}
+.field{display:grid;gap:2px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.field label,.field .lbl{font-weight:600;font-size:14px}
+.field output{font-weight:750;font-size:14px}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.35}
+.sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--c,var(--accent)) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--c,var(--accent)) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;margin-top:-7px;background:var(--card);border:2px solid var(--c,var(--accent));box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .12s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid var(--c,var(--accent))}
+.switch{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;cursor:pointer}
+.switch input{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:background .15s;margin:0;flex:0 0 auto}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch input:checked{background:var(--s-t3)}.switch input:checked::after{transform:translateX(16px)}
+.sub-fields{display:grid;gap:2px;padding-left:12px;border-left:2px solid var(--line);margin-left:4px}
+.sub-fields[hidden]{display:none}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:7px;padding:4px 0;font-weight:700;font-size:13px;cursor:pointer;color:var(--muted);font-family:ui-monospace,Consolas,Menlo,monospace}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.seg button[aria-pressed="true"].slow{color:var(--t-drain)}
+.gene-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);margin-top:1px}
+.meter{position:relative;height:6px;border-radius:99px;background:var(--line);margin:6px 0 2px}
+.meter .ref{position:absolute;top:-2px;bottom:-2px;border-radius:99px;background:color-mix(in srgb,var(--g-good) 32%,transparent)}
+.meter .you{position:absolute;top:-4px;width:3px;height:14px;border-radius:2px;background:var(--ink)}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);font-weight:650;font-size:12.5px;cursor:pointer}
+
+/* stage */
+.stage{padding:16px 18px 14px;overflow:hidden}
+.stage-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.clock{font-size:26px;font-weight:780;letter-spacing:-.02em;line-height:1.1}
+.clock small{display:block;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.phase{display:inline-flex;align-items:center;gap:7px;font-weight:750;font-size:13.5px;padding:6px 12px;border-radius:99px;transition:background .3s,color .3s}
+.ph-balanced{background:var(--b-ok);color:var(--t-ok)}.ph-low{background:var(--b-low);color:var(--t-low)}
+.ph-draining{background:var(--b-drain);color:var(--t-drain)}.ph-rescue{background:var(--b-rescue);color:var(--t-rescue)}
+.ph-crash{background:var(--b-crash);color:var(--t-crash)}.ph-over{background:var(--b-over);color:var(--t-over)}
+.readouts{display:grid;grid-template-columns:repeat(4,auto);gap:8px;margin-left:auto}
+.ro{background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:5px 11px;min-width:84px}
+.ro b{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:750}
+.ro span{font-size:18px;font-weight:780}
+.ro span small{font-size:11.5px;color:var(--muted);font-weight:650;margin-left:2px}
+.phase-note{margin:10px 0 0;color:var(--muted);font-size:14.5px;min-height:23px}
+.phase-note b{color:var(--ink)}
+#scene{width:100%;height:auto;display:block;margin-top:2px}
+#scene text{font-family:inherit}
+.transport{display:flex;align-items:center;gap:12px;margin-top:4px}
+.play{width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;cursor:pointer;flex:0 0 auto;box-shadow:0 6px 18px var(--ring);transition:transform .12s}
+.play:active{transform:scale(.94)}
+.play svg{width:18px;height:18px;fill:currentColor}
+.scrub{flex:1;min-width:0}
+.strip{display:flex;height:6px;border-radius:99px;overflow:hidden;margin:-16px 0 10px;pointer-events:none}
+.strip i{display:block;height:100%}
+.scrub input::-webkit-slider-runnable-track{background:transparent}
+.scrub input::-moz-range-track{background:transparent}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);margin-top:-4px}
+.speed{border:1px solid var(--line);background:var(--card-2);border-radius:99px;padding:5px 10px;font-weight:750;font-size:12.5px;cursor:pointer;flex:0 0 auto}
+
+/* energy chain */
+.chain-wrap{padding:18px 18px 16px}
+.chain-head{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+.chain-head h3{margin:0;font-size:16px}
+.chain-head .clockmini{font-size:13px;color:var(--muted);font-weight:650}
+.chain{display:flex;align-items:stretch;margin-top:14px}
+.node{flex:1 1 0;min-width:0;background:var(--card-2);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;transition:border-color .3s,box-shadow .3s}
+.node.bad{border-color:color-mix(in srgb,var(--g-bad) 55%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--g-bad) 14%,transparent)}
+.node.warn{border-color:color-mix(in srgb,var(--g-warn) 55%,var(--line))}
+.node.gate{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,var(--card-2)),var(--card-2))}
+.node .nh{display:flex;gap:8px;align-items:center}
+.node .nh .ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);flex:0 0 auto}
+.node .nh b{display:block;font-size:13.5px;line-height:1.2}
+.node .nh small{display:block;font-size:11.5px;color:var(--muted);line-height:1.2}
+.gauge{display:flex;align-items:center;gap:10px}
+.gauge svg{width:56px;height:56px;flex:0 0 auto;transform:rotate(-90deg)}
+.gauge .trk{stroke:var(--line)}
+.gauge .val{transition:stroke-dashoffset .35s,stroke .35s}
+.gauge .gv{font-size:20px;font-weight:800;line-height:1}
+.gauge .gs{display:block;font-size:11.5px;font-weight:750;margin-top:3px}
+.node .meta{font-size:12px;color:var(--muted);line-height:1.35}
+.rb{display:flex;flex-wrap:wrap;gap:4px}
+.rb:empty{display:none}
+.rb span{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--b-crash);color:var(--t-crash)}
+.rb span.w{background:var(--b-drain);color:var(--t-drain)}
+.rb span.ok{background:var(--b-ok);color:var(--t-ok)}
+.rb span.g{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:10.5px}
+.bars{display:grid;gap:6px}
+.bars .br{display:grid;grid-template-columns:58px 1fr 26px;gap:6px;align-items:center;font-size:11.5px;color:var(--muted)}
+.bars .tk{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bars .tk i{display:block;height:100%;border-radius:99px;transition:width .3s,background .3s}
+.bars .br span:last-child{text-align:right;font-weight:700;color:var(--ink)}
+.tab-in{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--s-t3);padding:2px 8px;border-radius:99px;border:1px dashed color-mix(in srgb,var(--s-t3) 60%,transparent);transition:background .2s}
+.tab-in.on{background:color-mix(in srgb,var(--s-t3) 16%,transparent)}
+.outs{display:grid;gap:6px}
+.outs div{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);gap:6px}
+.outs div b{font-size:16px;color:var(--ink);font-weight:800}
+.link{flex:0 0 30px;display:flex;align-items:center;justify-content:center;position:relative}
+.link .flow{width:100%;height:var(--th,6px);border-radius:99px;background-image:repeating-linear-gradient(90deg,var(--fc,var(--accent)) 0 7px,transparent 7px 15px);transition:height .3s}
+.link::after{content:"";position:absolute;right:-1px;width:0;height:0;border-left:7px solid var(--fc,var(--accent));border-top:6px solid transparent;border-bottom:6px solid transparent}
+.story{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--card-2);border:1px solid var(--line)}
+.story h4{margin:0 0 2px;font-size:14.5px}
+.story p{margin:0;font-size:14px;color:var(--muted)}
+
+/* charts */
+.chart-card{padding:16px 18px 10px;margin-top:14px}
+.chart-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.chart-head h3{margin:0;font-size:15.5px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);margin-left:auto}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.legend .band{width:11px;height:11px;border-radius:3px}
+.mini-tabs{display:inline-flex;background:var(--card-2);border:1px solid var(--line);border-radius:99px;padding:3px;gap:3px;margin-left:auto}
+.mini-tabs button{border:0;background:transparent;border-radius:99px;padding:4px 12px;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer}
+.mini-tabs button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.chart{position:relative;margin-top:8px}
+.chart svg{display:block;width:100%;overflow:visible;cursor:crosshair}
+.chart text{font-family:inherit}
+.tip{position:absolute;top:8px;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:8px 10px;font-size:12.5px;min-width:170px;opacity:0;transition:opacity .1s;z-index:5}
+.tip.on{opacity:1}
+.tip b{display:block;margin-bottom:4px}
+.tip .r{display:flex;justify-content:space-between;gap:14px}
+.tip .r i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+details.tbl{margin-top:10px;font-size:13.5px}
+details.tbl summary{cursor:pointer;color:var(--accent);font-weight:650}
+.tbl-wrap{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:8px}
+.tbl-wrap table{border-collapse:collapse;width:100%}
+.tbl-wrap th,.tbl-wrap td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl-wrap th{position:sticky;top:0;background:var(--card);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.tbl-wrap td:first-child,.tbl-wrap th:first-child,.tbl-wrap td:last-child,.tbl-wrap th:last-child{text-align:left}
+
+/* finder */
+.finder{padding:16px 18px 18px}
+.finder-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.mini-tabs.big{margin-left:0}.mini-tabs.big button{font-size:14px;padding:6px 14px}
+.treat{display:flex;align-items:center;gap:8px}
+.treat[hidden]{display:none}
+.seg.seg4{grid-template-columns:repeat(4,auto)}.seg.seg4 button{font-family:inherit;padding:4px 10px;font-size:13px}
+.fpane{margin-top:16px}.fpane[hidden]{display:none}
+.sym-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 20px}
+.sym-group p{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip-btn{border:1px solid var(--line);background:var(--card-2);border-radius:99px;padding:5px 12px;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.chip-btn:hover{border-color:var(--accent)}
+.chip-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.res-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.res-head h3{margin:0;font-size:16px}
+.btn-sm{border:0;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.btn-sm.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.causes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.cause{background:var(--card-2);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:7px}
+.cause .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cause .ch b{font-size:14.5px}
+.cause p{margin:0;font-size:13px;color:var(--muted)}
+.cause .tests b{color:var(--ink)}
+.cause .btn-sm{margin-top:auto;align-self:flex-start}
+.mbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.mbar i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .3s}
+.fnote{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.empty{color:var(--muted);font-size:14px;margin:16px 0 0}
+.def-sum{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:16px;padding:12px 14px;background:var(--card-2);border:1px solid var(--line);border-radius:14px}
+.def-sum .big{font-size:15px;font-weight:700}
+.def-sum .btn-sm{margin-left:auto}
+.def-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.def-cols h4{margin:0 0 6px;font-size:13px}
+.def-cols ul{margin:0;padding-left:18px;font-size:13px;color:var(--muted)}
+.nights{position:relative;height:4px;margin:-6px 0 8px;pointer-events:none}
+.nights i{position:absolute;top:0;height:100%;border-radius:2px;background:var(--night-bar)}
+.stage{transition:background .6s}
+.stage.night{background:linear-gradient(180deg,var(--night-bg),var(--card) 70%)}
+.gene-from{font-size:12.5px;font-weight:700;color:var(--t-ok);background:var(--b-ok);border-radius:8px;padding:4px 8px;margin:0}
+.gene-from[hidden]{display:none}
+
+/* steps + notes */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.step{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:13px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s,opacity .2s;display:flex;flex-direction:column;gap:5px}
+.step .n{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.step h3{margin:0;font-size:15px;line-height:1.3}
+.step p{margin:0;font-size:13.5px;color:var(--muted)}
+.step .go{margin-top:auto;font-size:12.5px;font-weight:700;color:var(--accent)}
+.step.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring),var(--shadow);transform:translateY(-2px)}
+.step.never{opacity:.5}.step.never .go{color:var(--muted)}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.notes .panel{padding:16px 18px}
+.notes h3{margin:0 0 6px;font-size:15px}
+.notes p,.notes li{font-size:14px;color:var(--muted);margin:0 0 6px}
+.notes ul{padding-left:18px;margin:0}
+footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;font-size:13px;color:var(--muted)}
+
+@media (max-width:1060px){.steps{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.readouts{grid-template-columns:repeat(4,1fr);width:100%;margin-left:0}}
+@media (max-width:960px){
+ .lab{grid-template-columns:1fr}.controls{position:static;max-height:none}.notes{grid-template-columns:1fr}
+ .flow4{grid-template-columns:1fr 1fr}
+ .chain{flex-direction:column}.node{flex:none}.link{flex:0 0 26px}
+ .link .flow{width:var(--th,6px);height:100%;background-image:repeating-linear-gradient(180deg,var(--fc,var(--accent)) 0 7px,transparent 7px 15px)}
+ .link::after{right:auto;bottom:-1px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid var(--fc,var(--accent));border-bottom:0}
+ .node{display:grid;grid-template-columns:1fr auto;align-items:center}
+ .node .nh{grid-column:1}.node .gauge{grid-column:2;grid-row:1/3}
+ .node>.meta,.node>.rb,.node>.bars,.node>.outs,.node>.tab-wrap{grid-column:1/-1}
+}
+@media (max-width:620px){
+ .hero{padding:24px 18px 20px;border-radius:20px}.hero h1{font-size:31px}.lead{font-size:16px}
+ .flow4{grid-template-columns:1fr}
+ .tabs a{padding:5px 9px;font-size:12.5px}.brand span{display:none}
+ .readouts{grid-template-columns:1fr 1fr}
+ .stage{padding:14px 12px 12px}.clock{font-size:22px}
+ .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.sc{padding:10px}
+ .story{grid-template-columns:1fr}
+ .def-cols{grid-template-columns:1fr}
+ .finder{padding:14px 12px}
+ #scene .t-hide{display:none}#scene .t-cap{font-size:19px}#scene .t-big{font-size:44px}
+ .ticks span:nth-child(even){display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script data-goatcounter="https://aimoony.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header class="site-head"><div class="in">
+ <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 6c-3 0-4 3-6 3S4 8 4 14s4 10 8 10c2 0 3-2 4-4 1 2 2 4 4 4 4 0 8-4 8-10s-4-5-6-5-3-3-6-3z"/></svg><span>Thyroid SNP Check</span></a>
+ <nav class="tabs" aria-label="Sections"><a href="./">Gene report</a><a href="#" aria-current="page">Energy simulator</a></nav>
+ <button class="icon-btn" id="theme" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div></header>
+
+<main>
+<section class="hero">
+ <span class="pill"><svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Teaching model &middot; not medical advice</span>
+ <h1>Where does your thyroid energy get <em>stuck</em>?</h1>
+ <p class="lead">Thyroid medicine only becomes energy if every step works. Pick a situation and watch two days play out.</p>
+ <div class="flow4">
+  <div><span class="dot" style="background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)"><svg class="ico" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></span><span><b>1 · Convert</b><small>T4 becomes active T3. Your genes set the pace.</small></span></div>
+  <div><span class="dot" style="background:color-mix(in srgb,var(--s-t3) 18%,transparent);color:var(--s-t3)"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M3 12h9M9 9l3 3-3 3"/></svg></span><span><b>2 · Get in</b><small>T3 enters cells, unless stress puts the brakes on.</small></span></div>
+  <div><span class="dot" style="background:color-mix(in srgb,var(--s-fuel) 18%,transparent);color:var(--s-fuel)"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></span><span><b>3 · Burn</b><small>Cells need fuel (cortisol), oxygen (iron, B12) and minerals.</small></span></div>
+  <div><span class="dot" style="background:color-mix(in srgb,var(--t-rescue) 16%,transparent);color:var(--t-rescue)"><svg class="ico" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span><b>4 · Feel it</b><small>Warmth, a steady pulse, clear head, energy.</small></span></div>
+ </div>
+</section>
+
+<h2>Start where you are</h2>
+<p class="h2sub">Work backwards from how you feel, start from what you already know, or browse common situations.</p>
+<div class="panel finder">
+ <div class="finder-top">
+  <div class="mini-tabs big" id="ftabs" role="group" aria-label="Ways to start">
+   <button data-v="sym" aria-pressed="true">My symptoms</button><button data-v="def" aria-pressed="false">What I'm low in</button><button data-v="sit" aria-pressed="false">Situations</button>
+  </div>
+  <div class="treat" id="treat-wrap"><span class="hint">Taking:</span><div class="seg seg4" id="treat" role="group" aria-label="Thyroid medication"><button data-v="none">Nothing</button><button data-v="t4">T4</button><button data-v="t3">T3</button><button data-v="combo">T4 + T3</button></div></div>
+ </div>
+ <div class="fpane" id="p-sym"><div class="sym-groups" id="sym-chips"></div><div id="sym-results"></div></div>
+ <div class="fpane" id="p-def" hidden><div class="chips" id="def-chips"></div><div id="def-results"></div></div>
+ <div class="fpane" id="p-sit" hidden><p class="hint" style="margin:0">Each card shows energy over 48 hours, with your genes if you've set them. Shaded strips are usual sleep.</p><div id="gallery"></div></div>
+</div>
+
+<section class="lab" aria-label="Simulator">
+ <aside class="panel controls" id="controls">
+  <details class="grp" open><summary>Medication</summary><div class="body">
+   <div class="field">
+    <div class="row"><label for="t4">T4 (levothyroxine)</label><output id="t4o" class="num"></output></div>
+    <input type="range" id="t4" min="0" max="200" step="12.5">
+   </div>
+   <div class="field">
+    <div class="row"><label for="d1"><span class="sw" style="background:var(--s-t3)"></span>T3 (liothyronine)</label><output id="d1o" class="num"></output></div>
+    <input type="range" id="d1" min="0" max="40" step="2.5" style="--c:var(--s-t3)">
+    <div class="row"><label for="d1t" class="hint">taken at</label><output id="d1to" class="num hint" style="font-weight:700"></output></div>
+    <input type="range" id="d1t" min="0" max="12" step="0.25" style="--c:var(--s-t3)">
+   </div>
+   <label class="switch"><input type="checkbox" id="d2on"> Second T3 dose</label>
+   <div class="sub-fields" id="dose2">
+    <div class="row"><label for="d2" class="hint">amount</label><output id="d2o" class="num hint" style="font-weight:700"></output></div>
+    <input type="range" id="d2" min="0" max="40" step="2.5" style="--c:var(--s-t3)">
+    <div class="row"><label for="d2t" class="hint">taken at</label><output id="d2to" class="num hint" style="font-weight:700"></output></div>
+    <input type="range" id="d2t" min="9" max="20" step="0.25" style="--c:var(--s-t3)">
+   </div>
+  </div></details>
+
+  <details class="grp" open><summary>Your genes</summary><div class="body">
+   <p class="gene-from" id="gene-from" hidden>Using your genes from the gene report</p>
+   <p class="hint" style="margin:0">They control how fast T4 becomes T3. Find yours in the <a href="./">gene report</a>. <button class="linkbtn" id="genes-reset">Reset to typical</button></p>
+   <div class="field" id="genes"></div>
+  </div></details>
+
+  <details class="grp" open><summary>Nutrients</summary><div class="body">
+   <div class="field">
+    <div class="row"><label for="ferritin">Iron (ferritin)</label><output id="ferritino" class="num"></output></div>
+    <input type="range" id="ferritin" min="10" max="150" step="5">
+    <div class="meter"><div class="ref" id="ferref"></div><div class="you" id="feryou"></div></div>
+    <span class="hint">Shaded: 80–100, the range Robinson suggests.</span>
+   </div>
+   <div class="field"><div class="row"><label for="b12">Vitamin B12</label><output id="b12o" class="num"></output></div><input type="range" id="b12" min="0" max="100" step="5"></div>
+   <div class="field"><div class="row"><label for="vitd">Vitamin D</label><output id="vitdo" class="num"></output></div><input type="range" id="vitd" min="0" max="100" step="5"></div>
+   <div class="field"><div class="row"><label for="selenium">Selenium</label><output id="seleniumo" class="num"></output></div><input type="range" id="selenium" min="0" max="100" step="5"></div>
+   <div class="field"><div class="row"><label for="zinc">Zinc</label><output id="zinco" class="num"></output></div><input type="range" id="zinc" min="0" max="100" step="5"></div>
+   <div class="field"><div class="row"><label for="cofactors">Magnesium &amp; B1/B3</label><output id="cofactorso" class="num"></output></div><input type="range" id="cofactors" min="0" max="100" step="5"></div>
+  </div></details>
+
+  <details class="grp" open><summary>Your body</summary><div class="body">
+   <div class="field">
+    <div class="row"><label for="cortisol"><span class="sw" style="background:var(--s-cort)"></span>Cortisol</label><output id="cortisolo" class="num"></output></div>
+    <input type="range" id="cortisol" min="5" max="100" step="1" style="--c:var(--s-cort)">
+    <div class="meter"><div class="ref" id="salref"></div><div class="you" id="salyou"></div></div>
+    <span class="hint" id="salv"></span>
+   </div>
+   <div class="field"><div class="row"><label for="stress">Stress or illness</label><output id="stresso" class="num"></output></div><input type="range" id="stress" min="0" max="100" step="5" style="--c:var(--g-bad)"></div>
+   <div class="field"><div class="row"><label for="inflammation">Inflammation</label><output id="inflammationo" class="num"></output></div><input type="range" id="inflammation" min="0" max="100" step="5" style="--c:var(--g-bad)"></div>
+   <div class="field">
+    <div class="row"><label for="thyroid">Own thyroid working</label><output id="thyroido" class="num"></output></div>
+    <input type="range" id="thyroid" min="0" max="100" step="5">
+    <span class="hint">Lower after Hashimoto's damage or surgery.</span>
+   </div>
+  </div></details>
+ </aside>
+
+ <div>
+  <div class="panel stage">
+   <div class="stage-top">
+    <div class="clock num" id="clock"></div>
+    <span class="phase" id="phase"></span>
+    <div class="readouts">
+     <div class="ro"><b>Energy</b><span class="num" id="ro-e"></span></div>
+     <div class="ro"><b>Pulse</b><span class="num" id="ro-hr"></span></div>
+     <div class="ro"><b>Temp</b><span class="num" id="ro-tp"></span></div>
+     <div class="ro"><b>Fuel</b><span class="num" id="ro-f"></span></div>
+    </div>
+   </div>
+   <p class="phase-note" id="phase-note"></p>
+
+   <svg id="scene" viewBox="0 0 760 330" role="img" aria-labelledby="scene-t">
+    <title id="scene-t">Two buckets feeding a cell's engine</title>
+    <defs>
+     <clipPath id="clip1"><path d="M48 96 H232 L214 296 Q213 304 205 304 H75 Q67 304 66 296 Z"/></clipPath>
+     <clipPath id="clip2"><path d="M528 96 H712 L694 296 Q693 304 685 304 H555 Q547 304 546 296 Z"/></clipPath>
+     <linearGradient id="g-t3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--s-t3)" stop-opacity=".95"/><stop offset="1" stop-color="var(--s-t3)" stop-opacity=".65"/></linearGradient>
+     <linearGradient id="g-fuel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--s-fuel)" stop-opacity=".95"/><stop offset="1" stop-color="var(--s-fuel)" stop-opacity=".65"/></linearGradient>
+     <radialGradient id="g-glow"><stop offset="0" stop-color="var(--t-rescue)" stop-opacity=".5"/><stop offset="1" stop-color="var(--t-rescue)" stop-opacity="0"/></radialGradient>
+     <radialGradient id="g-core"><stop offset=".55" stop-color="var(--s-t3)" stop-opacity=".28"/><stop offset="1" stop-color="var(--s-t3)" stop-opacity="0"/></radialGradient>
+    </defs>
+    <text class="t-cap" x="140" y="30" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing=".08em" fill="var(--muted)">T3 · ACCELERATOR</text>
+    <text class="t-hide" x="140" y="49" text-anchor="middle" font-size="13" font-weight="600" fill="var(--muted)">How fast cells burn energy</text>
+    <g clip-path="url(#clip1)"><rect x="40" y="90" width="200" height="220" fill="var(--card-2)"/><g id="liq1"><path id="wave1" fill="url(#g-t3)"/></g><g id="bub1"></g></g>
+    <path d="M48 96 H232 L214 296 Q213 304 205 304 H75 Q67 304 66 296 Z" fill="none" stroke="var(--ink)" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M42 96 H238" stroke="var(--ink)" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>
+    <g id="flames" transform="translate(140 80)"></g>
+    <text id="lv1" class="num t-big" x="140" y="208" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)"></text>
+    <text class="t-cap" x="140" y="226" text-anchor="middle" font-size="11" font-weight="750" fill="var(--muted)">T3 IN CELLS</text>
+
+    <text class="t-cap" x="620" y="30" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing=".08em" fill="var(--muted)">FUEL · CORTISOL</text>
+    <text class="t-hide" x="620" y="49" text-anchor="middle" font-size="13" font-weight="600" fill="var(--muted)">Glucose cortisol releases</text>
+    <path d="M708 62 H680 Q668 62 668 74 V80" fill="none" stroke="var(--s-cort)" stroke-width="9" stroke-linecap="round"/>
+    <g clip-path="url(#clip2)"><rect x="520" y="90" width="200" height="220" fill="var(--card-2)"/><rect x="520" y="276" width="200" height="34" fill="var(--b-crash)"/><g id="liq2"><path id="wave2" fill="url(#g-fuel)"/></g><g id="drops"></g></g>
+    <rect id="stream" x="664" y="84" width="8" height="40" rx="4" fill="var(--s-cort)" opacity=".75"/>
+    <path d="M528 96 H712 L694 296 Q693 304 685 304 H555 Q547 304 546 296 Z" fill="none" stroke="var(--ink)" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M522 96 H718" stroke="var(--ink)" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>
+    <text class="t-cap" x="690" y="296" text-anchor="end" font-size="10" font-weight="800" fill="var(--t-crash)">EMPTY</text>
+    <text id="lv2" class="num t-big" x="620" y="208" text-anchor="middle" font-size="26" font-weight="800" fill="var(--ink)"></text>
+    <text class="t-cap" x="620" y="226" text-anchor="middle" font-size="11" font-weight="750" fill="var(--muted)">FUEL LEFT</text>
+
+    <path d="M222 236 C 262 236, 270 206, 306 206" fill="none" stroke="var(--line)" stroke-width="12" stroke-linecap="round"/>
+    <path id="pipe1" d="M222 236 C 262 236, 270 206, 306 206" fill="none" stroke="var(--s-t3)" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12"/>
+    <path d="M538 236 C 498 236, 490 206, 454 206" fill="none" stroke="var(--line)" stroke-width="12" stroke-linecap="round"/>
+    <path id="pipe2" d="M538 236 C 498 236, 490 206, 454 206" fill="none" stroke="var(--s-fuel)" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12"/>
+
+    <circle id="glow" cx="380" cy="206" r="130" fill="url(#g-glow)" opacity="0"/>
+    <g id="bolt" transform="translate(380 62)" opacity=".18"><path d="M6 -26 L-14 4 H-1 L-6 26 L14 -4 H1 Z" fill="var(--t-rescue)"/></g>
+    <text id="adr-l" class="t-cap" x="380" y="104" text-anchor="middle" font-size="10.5" font-weight="800" letter-spacing=".07em" fill="var(--t-rescue)" opacity=".5">ADRENALINE</text>
+    <g transform="translate(332 112)"><rect width="96" height="5" rx="2.5" fill="var(--line)"/><rect id="store" width="96" height="5" rx="2.5" fill="var(--t-rescue)" opacity=".75"/></g>
+    <text class="t-hide" x="380" y="130" text-anchor="middle" font-size="9.5" font-weight="750" fill="var(--faint)">BACKUP LEFT</text>
+
+    <circle cx="380" cy="206" r="70" fill="url(#g-core)" id="core"/>
+    <circle cx="380" cy="206" r="62" fill="var(--card)" stroke="var(--ink)" stroke-opacity=".5" stroke-width="2.5"/>
+    <g id="sparks"></g>
+    <g id="gear"><path fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="2.4" stroke-linejoin="round" id="gear-path"/><circle r="9" fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="2.4"/></g>
+    <text class="t-hide" x="380" y="292" text-anchor="middle" font-size="11" font-weight="800" letter-spacing=".08em" fill="var(--muted)">CELL ENGINE (MITOCHONDRIA)</text>
+    <text id="eng" class="num t-cap" x="380" y="312" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)"></text>
+   </svg>
+
+   <div class="transport">
+    <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 24 24" id="play-i"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+    <div class="scrub">
+     <input type="range" id="scrub" min="0" max="48" step="0.0833" aria-label="Time">
+     <div class="strip" id="strip" aria-hidden="true"></div>
+     <div class="nights" id="nights" aria-hidden="true"></div>
+     <div class="ticks" aria-hidden="true"><span>Day 1</span><span>6 AM</span><span>Noon</span><span>6 PM</span><span>Day 2</span><span>6 AM</span><span>Noon</span><span>6 PM</span><span>48 h</span></div>
+    </div>
+    <button class="speed" id="speed" aria-label="Playback speed">2×</button>
+   </div>
+  </div>
+
+  <div class="panel chart-card">
+   <div class="chart-head"><h3>Over 48 hours</h3>
+    <div class="legend">
+     <span><i style="background:var(--s-t3)"></i>T3 in cells</span><span><i style="background:var(--s-cort)"></i>Cortisol</span><span><i style="background:var(--s-fuel)"></i>Fuel</span>
+     <span><i class="band" style="background:var(--night-bar)"></i>Usual sleep</span><span data-band="draining"><i class="band" style="background:var(--b-drain)"></i>Draining</span><span data-band="rescue"><i class="band" style="background:var(--b-rescue)"></i>Adrenaline</span><span data-band="crash"><i class="band" style="background:var(--b-crash)"></i>Crash</span><span data-band="over"><i class="band" style="background:var(--b-over)"></i>Too much</span>
+    </div>
+   </div>
+   <div class="chart" id="c1"></div>
+  </div>
+  <div class="panel chart-card">
+   <div class="chart-head"><h3 id="c2-title">Body temperature</h3>
+    <div class="mini-tabs" id="c2-tabs"><button data-v="temp" aria-pressed="true">Temperature</button><button data-v="hr" aria-pressed="false">Pulse</button></div>
+   </div>
+   <div class="chart" id="c2"></div>
+   <details class="tbl"><summary>Show as a table</summary><div class="tbl-wrap" id="tbl"></div></details>
+  </div>
+ </div>
+</section>
+
+<h2>The energy chain</h2>
+<p class="h2sub">Each step at the moment shown above. Red marks where energy is getting stuck.</p>
+<div class="panel chain-wrap">
+ <div class="chain-head"><h3>From brain signal to energy</h3><span class="clockmini num" id="chain-clock"></span></div>
+ <div class="chain" id="chain">
+  <div class="node" id="n-pit">
+   <div class="nh"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><div><b>Brain signal</b><small>Pituitary</small></div></div>
+   <div class="gauge"></div><div class="meta" data-k="meta"></div><div class="rb" data-k="rb"></div>
+  </div>
+  <div class="link" id="l1"><div class="flow"></div></div>
+  <div class="node" id="n-t4">
+   <div class="nh"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6c-2.5 0-3.3 2.5-5 2.5S3 7.7 3 12.5s3.3 8 6.5 8c1.7 0 2.5-1.6 2.5-3.2 0 1.6.8 3.2 2.5 3.2 3.2 0 6.5-3.2 6.5-8S18.7 8.5 17 8.5 14.5 6 12 6z"/></svg></span><div><b>T4 supply</b><small>Thyroid + T4 pills</small></div></div>
+   <div class="gauge"></div><div class="meta" data-k="meta"></div><div class="rb" data-k="rb"></div>
+  </div>
+  <div class="link" id="l2"><div class="flow"></div></div>
+  <div class="node gate" id="n-conv">
+   <div class="nh"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></span><div><b>T4 → T3</b><small>The gene gateway</small></div></div>
+   <div class="gauge"></div><div class="meta" data-k="meta"></div><div class="rb" data-k="genes"></div><div class="rb" data-k="rb"></div>
+  </div>
+  <div class="link" id="l3"><div class="flow"></div></div>
+  <div class="node" id="n-cell">
+   <div class="nh"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M3 12h9M9 9l3 3-3 3"/></svg></span><div><b>Into cells</b><small>Past the reverse-T3 brake</small></div></div>
+   <div class="gauge"></div><div class="meta" data-k="meta"></div><div class="rb" data-k="rb"></div>
+   <div class="tab-wrap"><span class="tab-in" id="tab-in"><svg class="ico" viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M10.5 20.5a5 5 0 0 1-7-7l7-7a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/></svg>T3 pills join here</span></div>
+  </div>
+  <div class="link" id="l4"><div class="flow"></div></div>
+  <div class="node" id="n-mito">
+   <div class="nh"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="6"/><path d="M5 12c1.5-3 3-3 3.5 0s2 3 3.5 0 2-3 3.5 0 2 3 3.5 0"/></svg></span><div><b>Cell engine</b><small>Mitochondria</small></div></div>
+   <div class="gauge"></div><div class="bars" id="mito-bars"></div>
+  </div>
+  <div class="link" id="l5"><div class="flow"></div></div>
+  <div class="node" id="n-out">
+   <div class="nh"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><div><b>How you feel</b><small>The result</small></div></div>
+   <div class="outs" id="outs"></div>
+  </div>
+ </div>
+ <div class="story" id="story"></div>
+</div>
+
+<h2>When the fuel runs out</h2>
+<p class="h2sub">How a T3 dose that's too big for your cortisol turns into a crash. Click a step to see it.</p>
+<div class="steps" id="steps"></div>
+
+<h2>About this model</h2>
+<div class="notes">
+ <div class="panel">
+  <h3>How it works</h3>
+  <ul>
+   <li><b>T4</b> must be converted to T3. Selenium, iron, cortisol and your DIO1/DIO2 genes set how well. Too much T4 lowers TSH, which slows conversion.</li>
+   <li><b>Stress and inflammation</b> raise reverse T3, which keeps T3 out of cells.</li>
+   <li><b>T3 pills</b> skip conversion, peak in about 2 hours and fade over the day.</li>
+   <li><b>Cortisol</b> supplies fuel, peaking around 8 AM. When it runs out under load, adrenaline steps in once, then needs days to recover.</li>
+  </ul>
+ </div>
+ <div class="panel">
+  <h3>Limits</h3>
+  <p>A simplified picture based on Paul Robinson's <i>Recovering with T3</i>. Some ideas, like reverse T3 as a blocker, are debated. The numbers are illustrative, not fitted to anyone.</p>
+  <p>Don't change your medication based on this. Talk to your prescriber, especially if you suspect low cortisol.</p>
+ </div>
+</div>
+<footer><b>Thyroid SNP Check</b> · free for non-commercial use · For education only, not medical advice.</footer>
+</main>
+
+<script>
+"use strict";
+// <sim>
+const SIM = (() => {
+  const HOURS = 48, DT = 1 / 12;
+  const KA = 1.1, KE = Math.LN2 / 5;
+  const PEAK = (() => { const tm = Math.log(KA / KE) / (KA - KE); return Math.exp(-KE * tm) - Math.exp(-KA * tm); })();
+  const T3_SCALE = 80 / (20 * PEAK);            // a 20 mcg T3 tablet peaks at +80 on the T3 axis
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  const circ = h => {                           // cortisol rhythm 0..1, peak ~8 AM, near zero at night
+    h = ((h % 24) + 24) % 24;
+    if (h < 8) return 0.06 + 0.94 * Math.exp(-((h - 8) ** 2) / (2 * 1.7 ** 2));
+    return 0.06 + 0.94 * Math.exp(-(h - 8) / 4.2);
+  };
+  // Genes are the gateway for T4: each variant has a small effect on its own; they stack with nutrient roadblocks.
+  const DIO2 = {TT: {pit: 1, tis: 1}, TC: {pit: 0.93, tis: 0.95}, CC: {pit: 0.8, tis: 0.88}};   // rs225014 Thr92Ala
+  const DIO1A = {CC: 1, AC: 0.96, AA: 0.91};                                                      // rs2235544: A = less D1 conversion
+  const DIO1B = {CC: 1, CT: 0.9, TT: 0.8};                                                         // rs11206244: T = slower rT3 clearance
+  const P = {b0: 2.6, b1: 26, d1: 0.065, d2: 0.0012, ad: 0.12, gear: 0.6};
+
+  // The parts of the chain that don't change over the day.
+  function chain(s) {
+    const se = 0.45 + 0.55 * s.selenium / 100;
+    const iron = clamp(0.5 + 0.5 * (s.ferritin - 15) / 65, 0.45, 1);
+    const vitd = (s.vitd ?? 90) / 100, b12 = (s.b12 ?? 90) / 100, zinc = (s.zinc ?? 90) / 100;
+    const infl = clamp(s.inflammation / 100 + 0.3 * (1 - vitd), 0, 1);  // low vitamin D -> more immune activity
+    const stress = s.stress / 100;
+    const g = DIO2[s.dio2] || DIO2.TT, d1 = DIO1A[s.dio1a] ?? 1, clr = DIO1B[s.dio1b] ?? 1;
+    const cortConv = 0.8 + 0.2 * smooth(s.cortisol / 40);
+    const t4pool = s.thyroid + s.t4;                                  // % of a healthy thyroid's T4 output
+    const tshSupp = smooth((t4pool - 110) / 90);                      // more T4 -> lower TSH -> slower deiodinases
+    const conv = se * (0.82 + 0.18 * zinc) * (0.75 + 0.25 * iron) * (1 - 0.45 * infl) * g.tis * d1 * cortConv * (1 - 0.35 * tshSupp);
+    const rt3 = clamp((t4pool / 100) * (0.15 + 0.8 * stress + 0.4 * infl + 0.35 * tshSupp) / ((0.55 + 0.45 * se) * clr), 0, 1.5);
+    const block = clamp(0.6 * rt3, 0, 0.6);                         // share of T3 kept out of cells
+    const bg = s.thyroid * 0.08 + t4pool * conv * 0.37;               // steady T3 from gland + conversion
+    const reserve = (s.cortisol / 100) * g.pit;                       // ACTH needs pituitary T3 (D2)
+    const cof = 0.6 + 0.4 * s.cofactors / 100;
+    const costim = 0.72 + 0.28 * smooth(reserve / 0.35);                // T3 needs cortisol alongside it to work
+    const oxy = iron * (0.75 + 0.25 * b12);                          // iron + B12 -> red cells carry oxygen
+    const thr = oxy * cof;                                           // how hard the engine can run
+    return {se, iron, oxy, b12, vitd, zinc, infl, stress, conv, t4pool, rt3, block, bg, cof, thr, reserve, pit: g.pit, costim, tshSupp, d1, clr, dio2tis: g.tis};
+  }
+
+  function doseCurve(t, doses) {
+    let v = 0;
+    for (const d of doses) if (d.on && d.mcg > 0)
+      for (let day = -1; day <= 2; day++) {
+        const tau = t - (d.time + 24 * day);
+        if (tau > 0) v += d.mcg * T3_SCALE * (Math.exp(-KE * tau) - Math.exp(-KA * tau));
+      }
+    return v;
+  }
+
+  function run(s) {
+    const C = chain(s);
+    const doses = [{on: s.d1 > 0, mcg: s.d1, time: s.d1t}, {on: s.d2on, mcg: s.d2, time: s.d2t}];
+    const n = Math.round(HOURS / DT) + 1;
+    const o = {C, t: [], serum: [], t3: [], cort: [], fuel: [], adr: [], store: [], hr: [], energy: [], temp: [], phase: []};
+    const cap = r => 40 + 60 * r;
+    const gearCap = C.reserve * P.gear * smooth(C.reserve / 0.5);    // the gearbox needs reserve to shift up
+    let F = 0.85 * cap(C.reserve), A = 0, S = 100, R = C.reserve, surge = false;
+    for (let i = 0; i < n; i++) {
+      const t = i * DT, h = t % 24;
+      const serum = C.bg + doseCurve(t, doses);
+      const T = serum * (1 - C.block);
+      const Tq = T * C.thr;
+      const demand = 1.2 + P.d1 * Tq + P.d2 * Tq * Math.min(Tq, 90);
+      const baseCort = R * circ(h);
+      const need = Math.max(0, (demand - P.b0) / P.b1);
+      const cort = Math.max(baseCort, Math.min(need, baseCort + gearCap * (R / Math.max(C.reserve, 1e-3))));
+      const base = P.b0 + P.b1 * cort;
+      const deficit = demand - base;
+      if (!surge && F < 6 && deficit > 1.5 && S > 60) surge = true;  // emergency adrenaline, latched
+      if (surge && S < 12) surge = false;
+      const target = surge ? 95 * smooth(S / 25) : 0;
+      A = clamp(A + (target - A) * (surge ? 3 : 1.2) * DT, 0, 100);
+      S = clamp(S + (0.7 - 0.4 * A) * DT, 0, 100);
+      const F0 = F;
+      F = clamp(F + (base + P.ad * A - demand) * DT, 0, cap(R));
+      if (F < 6) R -= 0.07 * R * DT;
+      R += (C.reserve - R) * 0.03 * DT;
+      const ff = smooth(F / 22);
+      const drive = 100 * (1 - Math.exp(-(T + 6) / 30));               // T3 drive saturates
+      const E = clamp(drive * C.thr * C.costim * (0.12 + 0.88 * ff) + 0.35 * A * (1 - ff), 0, 100);
+      const over = Math.max(0, T - 95) * ff;
+      const temp = 96.8 + 2.0 * E / 100 + 0.012 * over;
+      const hr = 58 + 0.09 * T + 0.33 * A + 0.3 * over;
+      let phase;
+      if (A >= 15) phase = "rescue";
+      else if (F < 6) phase = "crash";
+      else if (T >= 100 && F >= 15) phase = "over";
+      else if (F < 35 && F < F0 - 1e-6) phase = "draining";
+      else if (E < 50) phase = "low";
+      else phase = "balanced";
+      o.t.push(t); o.serum.push(serum); o.t3.push(T); o.cort.push(100 * cort); o.fuel.push(F); o.adr.push(A);
+      o.store.push(S); o.hr.push(hr); o.energy.push(E); o.temp.push(temp); o.phase.push(phase);
+    }
+    return o;
+  }
+
+  function summary(o) {
+    let crash = 0, rescue = 0, over = 0, eDay = 0, nDay = 0, tDay = 0;
+    o.phase.forEach((p, i) => {
+      if (p === "crash") crash += DT; if (p === "rescue") rescue += DT; if (p === "over") over += DT;
+      const h = o.t[i] % 24; if (h >= 8 && h < 20) { eDay += o.energy[i]; tDay += o.temp[i]; nDay++; }
+    });
+    eDay /= nDay; tDay /= nDay;
+    const verdict = crash > 0.5 ? "crash" : rescue > 0.5 ? "rescue" : over > 1 ? "over" : tDay < 98.05 ? "low" : "balanced";
+    return {minFuel: Math.min(...o.fuel), peakHR: Math.max(...o.hr), crash, rescue, over, eDay, tDay, verdict};
+  }
+  return {run, chain, summary, circ, HOURS, DT};
+})();
+// </sim>
+
+// ======================================================================= helpers
+const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const fmtClock = h => { h = ((h % 24) + 24) % 24; let H = Math.floor(h + 1e-6), M = Math.round((h - H) * 60);
+  if (M === 60) { H = (H + 1) % 24; M = 0; } return `${H % 12 || 12}:${String(M).padStart(2, "0")} ${H < 12 ? "AM" : "PM"}`; };
+const dayOf = t => `Day ${Math.min(2, Math.floor(t / 24) + 1)}`;
+const fmtT = t => `${dayOf(t)} · ${fmtClock(t)}`;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const lerp = (arr, t) => { const x = t / SIM.DT, i = clamp(Math.floor(x), 0, arr.length - 2), f = Math.min(1, x - i); return arr[i] + (arr[i + 1] - arr[i]) * f; };
+const idxAt = t => clamp(Math.round(t / SIM.DT), 0, Math.round(SIM.HOURS / SIM.DT));
+const icon = p => `<svg class="ico" viewBox="0 0 24 24">${p}</svg>`;
+const NIGHTS = [[0, 6.5], [22, 30.5], [46, 48]];          // usual sleep, 10 PM to 6:30 AM
+const isNight = t => { const h = ((t % 24) + 24) % 24; return h < 6.5 || h >= 22; };
+const nightRects = (W, H) => NIGHTS.map(([a, b]) => `<rect x="${(a / 48 * W).toFixed(1)}" y="0" width="${((b - a) / 48 * W).toFixed(1)}" height="${H}" fill="var(--night)"/>`).join("");
+
+const PHASES = {
+  balanced: {label: "Running well", icon: '<path d="M5 12l4 4 10-10"/>', note: "Fuel is keeping up. Steady energy."},
+  low: {label: "Sluggish", icon: '<path d="M4 12h16"/>', note: "The engine is running slow: cold, tired, foggy. Normal at night."},
+  draining: {label: "Fuel draining", icon: '<path d="M12 4v12M6 12l6 6 6-6"/>', note: "Burning fuel faster than it's refilled. Feels fine for now."},
+  rescue: {label: "Adrenaline", icon: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>', note: "Out of fuel, so adrenaline steps in: racing heart, dry mouth, jittery."},
+  crash: {label: "Crash", icon: '<path d="M4 7l6 6 4-4 6 6M20 10v5h-5"/>', note: "Fuel and adrenaline are used up. Exhausted and cold, for days."},
+  over: {label: "Too much", icon: '<path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 2.5 2 3-3z"/>', note: "More T3 than needed, with fuel to burn it: hot, restless, fast pulse."},
+};
+const VERDICT = {crash: "Crash", rescue: "Adrenaline", over: "Too much", low: "Sluggish", balanced: "Steady", draining: "Running low"};
+const BAND = {draining: "--b-drain", rescue: "--b-rescue", crash: "--b-crash", over: "--b-over"};
+const STRIP = {balanced: "--g-good", low: "--line", draining: "--g-warn", rescue: "--t-rescue", crash: "--g-bad", over: "--t-over"};
+
+// ======================================================================= genes
+const GENES = [
+  {k: "dio2", name: "DIO2", rs: "rs225014", opts: ["TT", "TC", "CC"], what: "Brain, muscle & pituitary"},
+  {k: "dio1a", name: "DIO1", rs: "rs2235544", opts: ["CC", "AC", "AA"], what: "Liver conversion"},
+  {k: "dio1b", name: "DIO1", rs: "rs11206244", opts: ["CC", "CT", "TT"], what: "Clearing reverse T3"},
+];
+const TYPICAL = {dio2: "TT", dio1a: "CC", dio1b: "CC"};
+const SLOW = {dio2: "CC", dio1a: "AA", dio1b: "TT"};
+let myGenes = {...TYPICAL};
+let genesFromReport = false;
+const normGene = (g, v) => { v = String(v || "").toUpperCase(); const alt = v.split("").reverse().join(""); return g.opts.includes(v) ? v : g.opts.includes(alt) ? alt : null; };
+try {   // the gene report hands genotypes over in sessionStorage (stays in this browser tab); a #dio2=CC link also works
+  const saved = JSON.parse(sessionStorage.getItem("thyroidGenes") || "null") || {};
+  const h = new URLSearchParams(location.hash.slice(1));
+  let kept = null;   // a report the visitor chose to remember on this device
+  try { const r = JSON.parse(localStorage.getItem("thyroidReport") || "null"); if (r && r.v === 1) kept = new Map(r.res.found); } catch (e) {}
+  const RS = {dio2: "rs225014", dio1a: "rs2235544", dio1b: "rs11206244"};
+  let fromKept = false;
+  for (const g of GENES) {
+    let v = normGene(g, h.get(g.k)) || normGene(g, saved[g.k]);
+    if (!v && !saved.from && kept && (v = normGene(g, kept.get(RS[g.k])))) fromKept = true;
+    if (v) myGenes[g.k] = v;
+  }
+  genesFromReport = saved.from === "report" || GENES.some(g => h.get(g.k)) || fromKept;
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);   // keep genotypes out of the address bar
+} catch (e) {}
+
+// ======================================================================= scenarios
+const BASE = {d1: 0, d1t: 5, d2on: false, d2: 12.5, d2t: 13, t4: 112.5, thyroid: 15, cortisol: 60, ferritin: 90,
+  selenium: 90, inflammation: 5, stress: 10, cofactors: 90, vitd: 90, b12: 90, zinc: 90};
+const T3B = {...BASE, t4: 0, d1: 12.5};
+const GROUPS = [
+  {title: "On T4 (levothyroxine)", items: [
+    {id: "t4ok", title: "Working well", sub: "Good nutrients and cortisol", s: {},
+     story: "T4 is steadily turned into T3. Even energy, no ups and downs."},
+    {id: "lowse", title: "Low selenium", sub: "Converter enzymes slow down", s: {selenium: 10},
+     story: "The enzymes that make T3 need selenium. Without it, about half as much T3 is made, even if T4 looks fine on a blood test."},
+    {id: "genes", title: "Slow-converter genes", sub: "DIO1 + DIO2 variants", s: {...SLOW},
+     story: "Each variant slows conversion a little. Together they add up, and they make other gaps (selenium, iron, cortisol) hit harder."},
+    {id: "rt3", title: "Stress or illness", sub: "The body brakes T3", s: {stress: 85},
+     story: "Under stress, T4 is turned into reverse T3, a brake that keeps T3 out of cells. Plenty of T4, little effect."},
+    {id: "inflam", title: "Inflammation", sub: "Infection or flare-up", s: {inflammation: 75},
+     story: "Inflammation slows conversion and raises the brake at the same time."},
+    {id: "t4high", title: "T4 dose raised high", sub: "More T4, not more T3", s: {t4: 200},
+     story: "More T4 lowers TSH, and lower TSH slows conversion. The extra T4 mostly becomes brake, not fuel."},
+    {id: "lowcort", title: "Low cortisol", sub: "Same T4, little fuel", s: {cortisol: 15},
+     story: "T3 needs cortisol beside it to work, and cortisol supplies the fuel. With low cortisol the same T3 does less."},
+  ]},
+  {title: "On T3 or T4 + T3", items: [
+    {id: "combo", title: "T4 + a little T3", sub: "With slow-converter genes", s: {t4: 75, d1: 7.5, d1t: 7, ...SLOW},
+     story: "T3 pills skip the conversion step, which helps when genes or nutrients slow it down."},
+    {id: "crash", title: "T3 dose too big for the fuel", sub: "e.g. 20 mcg, low cortisol", s: {...T3B, d1: 20, d1t: 4.5, cortisol: 15},
+     story: "A big dose speeds everything up while fuel is low. The tank empties, adrenaline kicks in (racing heart), then a crash that can last days."},
+    {id: "steady", title: "Smaller T3 dose", sub: "e.g. 12.5 mcg, low cortisol", s: {...T3B, cortisol: 15},
+     story: "A dose the low fuel supply can keep up with. No adrenaline, but afternoons drag."},
+    {id: "split", title: "Second dose raised too fast", sub: "e.g. 12.5 + 20 mcg", s: {...T3B, cortisol: 15, d2on: true, d2: 20},
+     story: "The morning dose is fine. A big afternoon dose lands as cortisol falls for the day, and the evening crashes."},
+    {id: "tuned", title: "Doses matched to fuel", sub: "Two moderate doses", s: {...T3B, d2on: true, d2: 10},
+     story: "Moderate doses with good cortisol. Fuel keeps up and temperature stays near 98.4–98.6°F."},
+    {id: "over", title: "Too much T3", sub: "Plenty of cortisol", s: {...T3B, d1: 30, d1t: 6, d2on: true, d2: 25, cortisol: 85},
+     story: "Fuel is fine, but there's more T3 than needed: hot, sweaty, fast pulse for hours. Unlike an adrenaline spike, it doesn't follow an empty tank."},
+    {id: "lowt3", title: "Too little T3", sub: "e.g. 5 mcg once a day", s: {...T3B, d1: 5},
+     story: "Fuel and oxygen are there, but not enough T3 to use them. Cold and slow all day."},
+  ]},
+  {title: "Any treatment", items: [
+    {id: "lowiron", title: "Low iron", sub: "Ferritin 20", s: {ferritin: 20},
+     story: "Cells need iron to use oxygen, and conversion needs it too. Energy stays low even with normal thyroid labs."},
+    {id: "cof", title: "Low B vitamins / magnesium", sub: "Engine helpers missing", s: {cofactors: 10},
+     story: "B1, B3 and magnesium help the engine run. Without them, the T3 and fuel that arrive are wasted."},
+    {id: "healthy", title: "Healthy thyroid", sub: "No medication, for comparison", s: {t4: 0, thyroid: 100, cortisol: 70},
+     story: "A working thyroid, good conversion and normal cortisol."},
+  ]},
+];
+const SCEN = GROUPS.flatMap(g => g.items);
+const scenState = sc => ({...BASE, ...myGenes, ...sc.s});
+
+// ======================================================================= state
+const st = {...scenState(SCEN[0]), t: 6, playing: false, speed: 2, scen: SCEN[0].id};
+let O = null, C = null;
+const NUMS = ["d1", "d1t", "d2", "d2t", "t4", "cortisol", "thyroid", "selenium", "inflammation", "stress", "ferritin", "cofactors", "vitd", "b12", "zinc"];
+const level = v => v < 20 ? "low" : v < 55 ? "some" : "high";
+const FMT = {d1: v => v ? `${v} mcg` : "none", d2: v => `${v} mcg`, d1t: fmtClock, d2t: fmtClock, t4: v => v ? `${v} mcg` : "none",
+  cortisol: v => `${v}%`, thyroid: v => `${v}%`, selenium: v => `${v}%`, inflammation: level, stress: level, ferritin: v => `${v}`, cofactors: v => `${v}%`, vitd: v => `${v}%`, b12: v => `${v}%`, zinc: v => `${v}%`};
+const paintRange = el => el.style.setProperty("--p", ((el.value - el.min) / (el.max - el.min) * 100) + "%");
+
+$("genes").innerHTML = GENES.map(g => `<div><div class="row"><span class="lbl">${g.name} <span class="hint">${g.rs}</span></span><span class="hint">${g.what}</span></div>` +
+  `<div class="seg" data-g="${g.k}" role="group" aria-label="${g.name} ${g.rs}">${g.opts.map(o => `<button data-v="${o}">${o}</button>`).join("")}</div>` +
+  `<div class="gene-scale"><span>typical</span><span>slower</span></div></div>`).join("");
+$("genes").style.gap = "10px";
+
+function syncControls() {
+  for (const k of NUMS) { $(k).value = st[k]; paintRange($(k)); $(k + "o").textContent = FMT[k](st[k]); }
+  $("d2on").checked = st.d2on; $("dose2").hidden = !st.d2on;
+  document.querySelectorAll("#genes .seg").forEach(sg => sg.querySelectorAll("button").forEach((b, i) => {
+    b.setAttribute("aria-pressed", b.dataset.v === st[sg.dataset.g]); b.classList.toggle("slow", i > 0); }));
+  const ng = 1.5 + 8 * st.cortisol / 100, MAX = 12;
+  $("salv").textContent = `≈ ${ng.toFixed(1)} ng/mL morning saliva (shaded: typical range)`;
+  $("salyou").style.left = `calc(${Math.min(100, ng / MAX * 100)}% - 1.5px)`;
+  $("salref").style.left = (3.7 / MAX * 100) + "%"; $("salref").style.width = ((9.5 - 3.7) / MAX * 100) + "%";
+  const fx = v => (v - 10) / 140 * 100;
+  $("feryou").style.left = `calc(${fx(st.ferritin)}% - 1.5px)`; $("ferref").style.left = fx(80) + "%"; $("ferref").style.width = (fx(100) - fx(80)) + "%";
+  document.querySelectorAll(".sc").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === st.scen));
+}
+for (const k of NUMS) $(k).addEventListener("input", e => { st[k] = +e.target.value; st.scen = null; st.custom = null; recompute(); });
+$("d2on").addEventListener("change", e => { st.d2on = e.target.checked; st.scen = null; st.custom = null; recompute(); });
+function setGenes(g) {
+  myGenes = {...myGenes, ...g}; Object.assign(st, g);
+  try { sessionStorage.setItem("thyroidGenes", JSON.stringify({...myGenes, from: "manual"})); } catch (e) {}
+  genesFromReport = false; $("gene-from").hidden = true;
+  renderGallery(); renderFinder(); recompute();
+}
+$("genes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; setGenes({[b.closest(".seg").dataset.g]: b.dataset.v}); });
+$("genes-reset").addEventListener("click", () => setGenes({...TYPICAL}));
+
+function applyScenario(id, scroll) {
+  const sc = SCEN.find(x => x.id === id);
+  Object.assign(st, scenState(sc), {scen: id, custom: null});
+  recompute();
+  setTime(st.d1 > 0 ? Math.max(0, st.d1t - 1) : 6);
+  if (scroll) document.querySelector(".lab").scrollIntoView({behavior: "smooth", block: "start"});
+  play();
+}
+
+// ======================================================================= gallery
+const vchip = v => `<span class="vchip ph-${v}">${icon(PHASES[v].icon)}${VERDICT[v]}</span>`;
+function renderGallery() {
+  $("gallery").innerHTML = GROUPS.map(g => `<div class="gal-group"><p>${g.title}</p><div class="gallery">` + g.items.map(sc => {
+    const o = SIM.run(scenState(sc)), m = SIM.summary(o);
+    const W = 200, H = 32; let d = "";
+    for (let i = 0; i < o.energy.length; i += 4) d += (i ? "L" : "M") + (o.t[i] / 48 * W).toFixed(1) + " " + (H - 2 - o.energy[i] / 100 * (H - 4)).toFixed(1);
+    return `<button class="sc" data-id="${sc.id}" aria-pressed="${sc.id === st.scen}"><b>${sc.title}</b><span class="sub">${sc.sub}</span>` +
+      `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${nightRects(W, H)}<line x1="${W / 2}" x2="${W / 2}" y1="0" y2="${H}" stroke="var(--line)" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>` +
+      `<path d="${d} L${W} ${H} L0 ${H} Z" fill="var(--accent)" opacity=".1"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>` +
+      `<span class="foot">${vchip(m.verdict)}<small class="num">${m.tDay.toFixed(1)}°F</small></span></button>`;
+  }).join("") + `</div></div>`).join("");
+}
+$("gallery").addEventListener("click", e => { const b = e.target.closest(".sc"); if (b) applyScenario(b.dataset.id, true); });
+
+// ======================================================================= finder: work backwards from symptoms or known gaps
+const TREAT = {
+  none: {t4: 0, d1: 0, d2on: false, thyroid: 60},
+  t4: {t4: 112.5, d1: 0, d2on: false, thyroid: 15},
+  t3: {t4: 0, d1: 12.5, d1t: 6, d2on: true, d2: 10, d2t: 13, thyroid: 15},
+  combo: {t4: 75, d1: 7.5, d1t: 7, d2on: false, thyroid: 15},
+};
+const TREAT_NAME = {none: "no medication", t4: "T4", t3: "T3", combo: "T4 + T3"};
+let treat = "t4";
+const SYM_GROUPS = [
+  ["Energy & mood", [["tired", "Tired all the time"], ["slump", "Afternoon slump"], ["fog", "Brain fog"], ["mood", "Low mood"], ["anxious", "Anxious or wired"], ["sleep", "Poor sleep, waking at 3–4 AM"], ["crash", "Crash a few hours after a dose"]]],
+  ["Temperature & heart", [["cold", "Always cold"], ["lowtemp", "Temperature under 98°F"], ["hot", "Hot and sweaty"], ["racing", "Racing or pounding heart"], ["dizzy", "Dizzy when standing up"], ["breathless", "Out of breath on stairs"]]],
+  ["Hair, skin & nails", [["hair", "Hair thinning"], ["skin", "Dry skin"], ["nails", "Brittle nails"], ["dry", "Dry eyes or mouth, thirsty"]]],
+  ["Muscles & nerves", [["aches", "Muscle or bone aches"], ["cramps", "Cramps or twitches"], ["tingling", "Tingling or numb hands/feet"], ["legs", "Restless legs"], ["shaky", "Shaky hands"]]],
+  ["Other", [["weight", "Weight gain"], ["constip", "Constipation"], ["infections", "Catch colds easily, slow healing"], ["salt", "Craving salt"]]],
+];
+const SYM = Object.fromEntries(SYM_GROUPS.flatMap(g => g[1]));
+// Weights: 3 = classic sign, 2 = common, 1 = sometimes. Curated from common clinical associations, not from the model.
+const CAUSES = [
+  {id: "iron", name: "Low iron", def: "Iron (ferritin)", why: "Iron carries oxygen and helps make T3. Low ferritin is common in thyroid patients.",
+   tests: "Ferritin, iron panel (TSAT), CBC", set: {ferritin: 20}, conv: true,
+   w: {tired: 3, cold: 2, hair: 3, nails: 2, breathless: 3, legs: 3, fog: 2, racing: 1, dizzy: 1, slump: 1}},
+  {id: "b12", name: "Low vitamin B12", def: "Vitamin B12", why: "Needed for red blood cells and nerves. Often absorbed poorly with Hashimoto's.",
+   tests: "B12, MMA, folate", set: {b12: 10},
+   w: {tired: 2, fog: 3, tingling: 3, mood: 2, breathless: 2, dizzy: 1, aches: 1}},
+  {id: "vitd", name: "Low vitamin D", def: "Vitamin D", why: "Helps calm the immune system. Low levels go with Hashimoto's activity, aches and low mood.",
+   tests: "25-OH vitamin D", set: {vitd: 10},
+   w: {aches: 3, mood: 2, tired: 2, infections: 2, sleep: 1, hair: 1}},
+  {id: "selenium", name: "Low selenium", def: "Selenium", why: "The enzymes that turn T4 into T3 are built with selenium.",
+   tests: "Selenium; free T3, free T4, reverse T3", set: {selenium: 10}, conv: true,
+   w: {tired: 2, cold: 2, lowtemp: 2, hair: 2, fog: 1, weight: 1, skin: 1}},
+  {id: "zinc", name: "Low zinc", def: "Zinc", why: "Helps conversion and the immune system, and keeps hair and skin healthy.",
+   tests: "Zinc (plasma)", set: {zinc: 10}, conv: true,
+   w: {hair: 2, infections: 3, skin: 2, nails: 1, cold: 1, tired: 1}},
+  {id: "mag", name: "Low magnesium or B1/B3", def: "Magnesium / B vitamins", why: "Helpers the cell engine needs to turn fuel into energy.",
+   tests: "RBC magnesium, B1 (thiamine)", set: {cofactors: 10},
+   w: {cramps: 3, sleep: 2, anxious: 2, racing: 2, legs: 2, tired: 1, constip: 1, aches: 1}},
+  {id: "cortisol", name: "Low cortisol", def: "Cortisol", why: "Too little fuel, and no backup when thyroid hormone speeds things up.",
+   tests: "4-point saliva cortisol or 8 AM cortisol, ACTH", set: {cortisol: 15},
+   w: {dizzy: 3, salt: 3, crash: 3, slump: 2, anxious: 2, racing: 2, sleep: 2, dry: 2, tired: 2, mood: 1, infections: 1}},
+  {id: "lowt3", name: "Too little thyroid hormone in cells", def: null, why: "Under-dosed, slow conversion, or a thyroid making less.",
+   tests: "Free T3, free T4, TSH, reverse T3", conv: true,
+   set: () => ({none: {thyroid: 30}, t4: {t4: 50}, t3: {d1: 5, d2on: false}, combo: {t4: 50, d1: 2.5}})[treat],
+   w: {cold: 3, lowtemp: 3, tired: 3, weight: 3, constip: 3, skin: 3, hair: 2, fog: 2, mood: 2, slump: 2, aches: 1, nails: 1}},
+  {id: "rt3", name: "Stress or illness (reverse T3)", def: "High stress", why: "Stress turns T4 into reverse T3, which keeps T3 out of cells.",
+   tests: "Reverse T3 with free T3", set: {stress: 85},
+   w: {tired: 2, lowtemp: 2, sleep: 2, cold: 1, weight: 1, fog: 1, anxious: 1}},
+  {id: "inflam", name: "Inflammation or autoimmune flare", def: "Inflammation", why: "Slows conversion and raises reverse T3.",
+   tests: "CRP, TPO and Tg antibodies", set: {inflammation: 75},
+   w: {aches: 2, tired: 2, fog: 2, infections: 1, mood: 1}},
+  {id: "over", name: "Too much thyroid hormone", def: null, why: "More T3 than the body needs, with fuel to burn it.",
+   tests: "Free T3, free T4, TSH; pulse and temperature over a few days", scen: "over",
+   w: {hot: 3, racing: 3, anxious: 3, shaky: 3, sleep: 2, dry: 1, tired: 1}},
+];
+const pickedSym = new Set(), pickedDef = new Set();
+const slowGenes = () => GENES.some(g => myGenes[g.k] !== g.opts[0]);
+const causeSet = c => typeof c.set === "function" ? c.set() : (c.set || {});
+function applyCustom(changes, title, text) {
+  Object.assign(st, BASE, myGenes, TREAT[treat], changes, {scen: null, custom: {title, text}});
+  recompute(); setTime(st.d1 > 0 ? Math.max(0, st.d1t - 1) : 7);
+  document.querySelector(".lab").scrollIntoView({behavior: "smooth", block: "start"}); play();
+}
+function rankCauses() {
+  const boost = slowGenes() ? 1.15 : 1;
+  return CAUSES.map(c => {
+    const hits = [...pickedSym].filter(k => c.w[k]);
+    return {c, hits, score: hits.reduce((a, k) => a + c.w[k], 0) * (c.conv ? boost : 1)};
+  }).filter(r => r.score > 0).sort((a, b) => b.score - a.score);
+}
+function renderFinder() {
+  $("sym-chips").innerHTML = SYM_GROUPS.map(([g, list]) => `<div class="sym-group"><p>${g}</p><div class="chips">${list.map(([k, l]) =>
+    `<button class="chip-btn" data-sym="${k}" aria-pressed="${pickedSym.has(k)}">${l}</button>`).join("")}</div></div>`).join("");
+  $("def-chips").innerHTML = CAUSES.filter(c => c.def).map(c => `<button class="chip-btn" data-def="${c.id}" aria-pressed="${pickedDef.has(c.id)}">${c.def}</button>`).join("");
+  document.querySelectorAll("#treat button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === treat));
+  renderSymResults(); renderDefResults();
+}
+function renderSymResults() {
+  if (!pickedSym.size) { $("sym-results").innerHTML = `<p class="empty">Tap the symptoms you have. Likely weak links show up here.</p>`; return; }
+  const ranked = rankCauses().slice(0, 6), top = ranked[0] ? ranked[0].score : 1;
+  const combo = ranked.filter(r => !r.c.scen).slice(0, 3);
+  $("sym-results").innerHTML = `<div class="res-head"><h3>Possible weak links</h3>` +
+    (combo.length > 1 ? `<button class="btn-sm" id="sym-combo">Simulate the top ${combo.length} together</button>` : "") + `</div>` +
+    `<div class="causes">${ranked.map(r => `<div class="cause"><div class="ch"><b>${r.c.name}</b><span class="hint">fits ${r.hits.length} of ${pickedSym.size}</span></div>` +
+      `<div class="mbar"><i style="width:${Math.round(r.score / top * 100)}%"></i></div><p>${r.c.why}</p>` +
+      `<div class="rb">${r.hits.map(k => `<span class="ok">${SYM[k]}</span>`).join("")}</div>` +
+      `<p class="tests"><b>Ask about:</b> ${r.c.tests}</p><button class="btn-sm ghost" data-cause="${r.c.id}">See it in the simulator →</button></div>`).join("")}</div>` +
+    `<p class="fnote">Common links, not a diagnosis. Many causes share symptoms; blood tests tell them apart.${slowGenes() ? " Your DIO genes slow conversion, so conversion-related causes are ranked a little higher." : ""}</p>`;
+  const btn = $("sym-combo");
+  if (btn) btn.addEventListener("click", () => applyCustom(Object.assign({}, ...combo.map(r => causeSet(r.c))),
+    combo.map(r => r.c.name).join(" + "), "Your top matches, combined. Each is set low; move the sliders to match your own labs."));
+}
+function renderDefResults() {
+  if (!pickedDef.size) { $("def-results").innerHTML = `<p class="empty">Tap anything a blood test showed you're low in, or that you know you struggle with.</p>`; return; }
+  const cs = CAUSES.filter(c => pickedDef.has(c.id)), changes = Object.assign({}, ...cs.map(causeSet));
+  const m = SIM.summary(SIM.run({...BASE, ...myGenes, ...TREAT[treat], ...changes}));
+  const score = {};
+  for (const c of cs) for (const [k, w] of Object.entries(c.w)) if (w >= 2) score[k] = (score[k] || 0) + w;
+  const syms = Object.entries(score).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k]) => SYM[k]);
+  $("def-results").innerHTML = `<div class="def-sum">${vchip(m.verdict)}<span class="big num">≈ ${m.tDay.toFixed(1)}°F daytime</span>` +
+    `<span class="hint">model prediction on ${TREAT_NAME[treat]}</span><button class="btn-sm" id="def-go">See it in the simulator →</button></div>` +
+    `<div class="def-cols"><div><h4>Often comes with</h4><div class="rb">${syms.map(x => `<span class="w">${x}</span>`).join("")}</div></div>` +
+    `<div><h4>Tests worth asking about</h4><ul>${cs.map(c => `<li><b>${c.def}:</b> ${c.tests}</li>`).join("")}</ul></div></div>`;
+  $("def-go").addEventListener("click", () => applyCustom(changes, cs.map(c => c.name).join(" + "), "Your known gaps, applied together. Move the sliders to match your own labs."));
+}
+$("ftabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#ftabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  for (const v of ["sym", "def", "sit"]) $("p-" + v).hidden = v !== b.dataset.v;
+  $("treat-wrap").hidden = b.dataset.v === "sit"; });
+$("treat").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; treat = b.dataset.v; renderFinder(); });
+$("sym-chips").addEventListener("click", e => { const b = e.target.closest("[data-sym]"); if (!b) return;
+  const k = b.dataset.sym; pickedSym.has(k) ? pickedSym.delete(k) : pickedSym.add(k);
+  b.setAttribute("aria-pressed", pickedSym.has(k)); renderSymResults(); });
+$("def-chips").addEventListener("click", e => { const b = e.target.closest("[data-def]"); if (!b) return;
+  const k = b.dataset.def; pickedDef.has(k) ? pickedDef.delete(k) : pickedDef.add(k);
+  b.setAttribute("aria-pressed", pickedDef.has(k)); renderDefResults(); });
+$("sym-results").addEventListener("click", e => { const b = e.target.closest("[data-cause]"); if (!b) return;
+  const c = CAUSES.find(x => x.id === b.dataset.cause);
+  if (c.scen) applyScenario(c.scen, true); else applyCustom(causeSet(c), c.name, c.why); });
+
+// ======================================================================= scene
+$("gear-path").setAttribute("d", (() => {
+  const pts = [], N = 10, r1 = 30, r2 = 40;
+  for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, w = Math.PI / N;
+    [[a - w * .55, r1], [a - w * .35, r2], [a + w * .35, r2], [a + w * .55, r1]].forEach(([g, r]) => pts.push(`${(Math.cos(g) * r).toFixed(1)} ${(Math.sin(g) * r).toFixed(1)}`)); }
+  return "M" + pts.join(" L") + " Z"; })());
+const wave = (x0, x1, ph, amp) => { let d = `M${x0} 0`; for (let x = x0; x <= x1; x += 8) d += ` L${x} ${(Math.sin((x + ph) / 18) * amp).toFixed(2)}`; return d + ` L${x1} 240 L${x0} 240 Z`; };
+const flame = s => `<path transform="scale(${s.toFixed(2)})" d="M0 -22 C 8 -12, 14 -6, 10 4 C 8 10, 3 12, 0 12 C -3 12, -8 10, -10 4 C -13 -4, -6 -8, -4 -14 C -2 -8, 0 -6, 2 -6 C 3 -10, 1 -16, 0 -22 Z" fill="var(--s-t3)"/>`;
+const P = {bub: [], drop: [], spark: []};
+function stepParticles(dt, T3, Co, E, y1, y2) {
+  if (Math.random() < dt * T3 / 12) P.bub.push({x: 75 + Math.random() * 130, y: 300, r: 1.5 + Math.random() * 2.5, v: 25 + Math.random() * 30});
+  if (Math.random() < dt * (1 + Co / 6)) P.drop.push({x: 668 + (Math.random() - .5) * 4, y: 92, v: 120});
+  if (Math.random() < dt * E / 10) P.spark.push({a: Math.random() * 6.28, r: 46, life: 1});
+  P.bub = P.bub.filter(b => (b.y -= b.v * dt) > y1 + 4);
+  P.drop = P.drop.filter(d => (d.y += (d.v += 380 * dt) * dt) < y2);
+  P.spark = P.spark.filter(s => { s.r += 40 * dt; s.a += dt * 1.5; return (s.life -= dt * 1.3) > 0; });
+  $("bub1").innerHTML = P.bub.map(b => `<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${b.r.toFixed(1)}" fill="#fff" opacity=".45"/>`).join("");
+  $("drops").innerHTML = P.drop.map(d => `<ellipse cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" rx="2.6" ry="4" fill="var(--s-cort)" opacity=".85"/>`).join("");
+  $("sparks").innerHTML = P.spark.map(s => `<circle cx="${(380 + Math.cos(s.a) * s.r).toFixed(1)}" cy="${(206 + Math.sin(s.a) * s.r).toFixed(1)}" r="${(1 + 2 * s.life).toFixed(1)}" fill="var(--s-t3)" opacity="${(s.life * .9).toFixed(2)}"/>`).join("");
+}
+
+const stageEl = document.querySelector(".stage");
+let gearAng = 0, flow1 = 0, flow2 = 0, wavePh = 0, lastFrame = 0;
+const linkPos = [0, 0, 0, 0, 0];
+const vertical = matchMedia("(max-width:960px)");
+function drawScene(dt) {
+  const t = st.t, i = idxAt(t);
+  const T3 = lerp(O.t3, t), F = lerp(O.fuel, t), A = lerp(O.adr, t), E = lerp(O.energy, t), HR = lerp(O.hr, t);
+  const Co = lerp(O.cort, t), S = lerp(O.store, t), TP = lerp(O.temp, t), ser = lerp(O.serum, t);
+  const ph = O.phase[i];
+  wavePh += dt * 40;
+  const y1 = 304 - Math.min(1.1, T3 / 100) * 200, y2 = 304 - (F / 100) * 200;
+  $("wave1").setAttribute("d", wave(40, 240, wavePh, 2.5 + T3 / 40));
+  $("liq1").setAttribute("transform", `translate(0 ${y1.toFixed(1)})`);
+  $("wave2").setAttribute("d", wave(520, 720, -wavePh * .8, 2 + A / 30));
+  $("liq2").setAttribute("transform", `translate(0 ${y2.toFixed(1)})`);
+  $("lv1").textContent = `${Math.round(T3)}%`; $("lv2").textContent = `${Math.round(F)}%`;
+  $("lv2").setAttribute("fill", F < 8 ? css("--t-crash") : css("--ink"));
+  const k = Math.max(0, (T3 - 12) / 88);
+  $("flames").innerHTML = k > 0.02 ? [-36, 0, 36].map((x, j) => `<g transform="translate(${x} ${(Math.sin(wavePh / 9 + j * 2) * 1.6).toFixed(1)})">${flame((0.3 + 0.75 * Math.min(1.2, k)) * (j === 1 ? 1.15 : .85))}</g>`).join("") : "";
+  const w = 2 + Co / 100 * 14;
+  $("stream").setAttribute("width", w.toFixed(1)); $("stream").setAttribute("x", (668 - w / 2).toFixed(1)); $("stream").setAttribute("opacity", Co < 3 ? .2 : .75);
+  flow1 -= dt * (6 + T3 * 1.1); flow2 -= dt * (6 + (F > 1 ? E : 0));
+  $("pipe1").setAttribute("stroke-dashoffset", flow1.toFixed(1)); $("pipe2").setAttribute("stroke-dashoffset", flow2.toFixed(1));
+  $("pipe2").setAttribute("stroke-opacity", F < 3 ? .2 : 1);
+  gearAng += dt * E * 4.2;
+  const jit = A > 15 ? (Math.random() - .5) * A / 30 : 0;
+  $("gear").setAttribute("transform", `translate(${380 + jit} ${206 + jit}) rotate(${gearAng.toFixed(1)})`);
+  $("core").setAttribute("r", (64 + E / 3.5).toFixed(1));
+  $("eng").textContent = `${Math.round(E)}% power`;
+  const a = A / 100;
+  $("bolt").setAttribute("opacity", (0.18 + 0.82 * a).toFixed(2));
+  $("bolt").setAttribute("transform", `translate(${(380 + (a > .1 ? Math.sin(wavePh * 3) * a * 2 : 0)).toFixed(1)} 62) scale(${(1 + a * .25).toFixed(2)})`);
+  $("adr-l").setAttribute("opacity", (0.5 + 0.5 * a).toFixed(2));
+  $("glow").setAttribute("opacity", a.toFixed(2));
+  $("store").setAttribute("width", (S / 100 * 96).toFixed(1));
+  if (dt > 0) stepParticles(dt, T3, Co, E, y1, y2);
+  $("clock").innerHTML = `<small>${dayOf(t)} · ${isNight(t) ? "☾ usually asleep" : "☀ awake"}</small>${fmtClock(t)}`;
+  stageEl.classList.toggle("night", isNight(t));
+  $("chain-clock").textContent = fmtT(t);
+  $("ro-e").innerHTML = `${Math.round(E)}<small>%</small>`;
+  $("ro-hr").innerHTML = `${Math.round(HR)}<small>bpm</small>`;
+  $("ro-tp").innerHTML = `${TP.toFixed(1)}<small>°F</small>`;
+  $("ro-f").innerHTML = `${Math.round(F)}<small>%</small>`;
+  const bn = bottleneck(T3, F), key = ph + bn + ((t % 24) < 6.5 || (t % 24) > 22);
+  if ($("phase").dataset.k !== key) {
+    const Pp = PHASES[ph]; $("phase").dataset.k = key; $("phase").className = `phase ph-${ph}`;
+    $("phase").innerHTML = icon(Pp.icon) + Pp.label;
+    const night = (t % 24) < 6.5 || (t % 24) > 22;
+    const note = ph === "low" ? (night ? "Engine idling overnight. That's normal." : "The engine is running slow: cold, tired, foggy.") : Pp.note;
+    $("phase-note").innerHTML = `${note}${bn && ph !== "balanced" && ph !== "over" ? ` <b>Weakest link: ${bn}.</b>` : ""}`;
+  }
+  drawChain(dt, {T3, F, E, HR, TP, ser, A});
+}
+function bottleneck(T3, F) {
+  const drive = 1 - Math.exp(-(T3 + 6) / 30);
+  const c = [["too little T3 in cells", drive], ["fuel (cortisol)", Math.min(1, F / 22) * (0.5 + 0.5 * C.costim)],
+             ["oxygen (iron, B12)", C.oxy], ["B vitamins & magnesium", C.cof]];
+  c.sort((a, b) => a[1] - b[1]);
+  return c[0][1] < 0.85 ? c[0][0] : "";
+}
+
+// ======================================================================= energy chain
+const R = 24, CIRC = 2 * Math.PI * R;
+document.querySelectorAll(".node .gauge").forEach(g => {
+  g.innerHTML = `<svg viewBox="0 0 64 64"><circle class="trk" cx="32" cy="32" r="${R}" fill="none" stroke-width="7"/>` +
+    `<circle class="val" cx="32" cy="32" r="${R}" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="${CIRC.toFixed(1)}" stroke-dashoffset="${CIRC.toFixed(1)}"/></svg>` +
+    `<div><span class="gv num"></span><span class="gs"></span></div>`;
+});
+const lvl = v => v >= 0.75 ? ["good", "--g-good", "Working"] : v >= 0.5 ? ["warn", "--g-warn", "Limited"] : ["bad", "--g-bad", "Stuck"];
+function setNode(id, v, txt, status, neutral) {
+  const n = $(id); let [cls, col, word] = lvl(v);
+  if (neutral) { cls = "neutral"; col = "--faint"; }
+  n.classList.toggle("bad", cls === "bad"); n.classList.toggle("warn", cls === "warn");
+  const g = n.querySelector(".gauge");
+  g.querySelector(".val").setAttribute("stroke-dashoffset", (CIRC * (1 - clamp(v, 0, 1))).toFixed(1));
+  g.querySelector(".val").setAttribute("stroke", `var(${col})`);
+  g.querySelector(".gv").textContent = txt;
+  const gs = g.querySelector(".gs"); gs.textContent = status || word; gs.style.color = `var(${col})`;
+  return col;
+}
+function setText(n, k, html) { const el = $(n).querySelector(`[data-k="${k}"]`); if (el && el.innerHTML !== html) el.innerHTML = html; }
+const chips = list => list.map(([t, c]) => `<span${c ? ` class="${c}"` : ""}>${t}</span>`).join("");
+
+let chainCols = [];
+function chainStatic() {
+  const onT3 = st.d1 > 0 || st.d2on, bypass = onT3 && C.t4pool < 40;
+  chainCols[0] = setNode("n-pit", C.reserve / 0.7, `${Math.round(Math.min(1, C.reserve / 0.7) * 100)}%`, "Cortisol signal");
+  setText("n-pit", "meta", "Tells the thyroid and adrenals to work. Needs T3 itself.");
+  setText("n-pit", "rb", chips([...(st.dio2 === "CC" ? [["DIO2 CC", "w"]] : []), ...(st.cortisol < 35 ? [["Low cortisol"]] : [])]));
+  const t4v = Math.min(1, C.t4pool / 100);
+  chainCols[1] = setNode("n-t4", t4v, `${Math.round(C.t4pool)}%`, bypass ? "T3 only" : t4v < .5 ? "Low" : "Supply", bypass);
+  setText("n-t4", "meta", `Thyroid ${st.thyroid}%${st.t4 ? ` + ${st.t4} mcg T4` : ""}. T4 is stored potential, not active yet.`);
+  setText("n-t4", "rb", chips(C.tshSupp > .2 ? [["TSH pushed down", "w"]] : []));
+  chainCols[2] = setNode("n-conv", C.conv, `${Math.round(C.conv * 100)}%`, bypass ? "Skipped" : null, bypass);
+  setText("n-conv", "meta", bypass ? "Little T4 to convert. T3 pills skip this step." : "How much T4 becomes active T3.");
+  setText("n-conv", "genes", chips(GENES.map(g => [`${g.name} ${st[g.k]}`, `g ${st[g.k] === g.opts[0] ? "ok" : st[g.k] === g.opts[2] ? "" : "w"}`])));
+  const rb = [];
+  if (st.selenium < 50) rb.push(["Low selenium"]); else if (st.selenium < 75) rb.push(["Selenium", "w"]);
+  if (st.ferritin < 50) rb.push(["Low iron"]); else if (st.ferritin < 80) rb.push(["Iron", "w"]);
+  if (st.inflammation >= 40) rb.push(["Inflammation"]);
+  if (st.zinc < 40) rb.push(["Low zinc", "w"]);
+  if (st.vitd < 40) rb.push(["Low vitamin D", "w"]);
+  if (C.tshSupp > .2) rb.push(["Low TSH", "w"]);
+  if (st.cortisol < 30) rb.push(["Low cortisol", "w"]);
+  setText("n-conv", "rb", chips(rb));
+  chainCols[3] = setNode("n-cell", 1 - C.block, `${Math.round((1 - C.block) * 100)}%`, C.block > .3 ? "Braked" : null);
+  setText("n-cell", "meta", `Reverse T3 is holding back ${Math.round(C.block * 100)}%.`);
+  setText("n-cell", "rb", chips([...(st.stress >= 50 ? [["Stress"]] : []), ...(st.inflammation >= 40 ? [["Inflammation", "w"]] : []),
+    ...(C.tshSupp > .2 ? [["Too much T4", "w"]] : []), ...(st.dio1b === "TT" ? [["DIO1 slow clearing", "w"]] : [])]));
+  $("tab-in").style.display = onT3 ? "" : "none";
+}
+function drawChain(dt, v) {
+  const drive = 1 - Math.exp(-(v.T3 + 6) / 30);
+  chainCols[4] = setNode("n-mito", v.E / 100, `${Math.round(v.E)}%`, v.A > 15 ? "On adrenaline" : null);
+  const bars = [["T3", drive, "--s-t3"], ["Fuel", Math.min(1, v.F / 40), "--s-fuel"], ["Oxygen", C.oxy, null], ["Vitamins", C.cof, null]];
+  const html = bars.map(([n, x, c]) => `<div class="br"><span>${n}</span><span class="tk"><i style="width:${(clamp(x, 0, 1) * 100).toFixed(0)}%;background:var(${c || lvl(x)[1]})"></i></span><span class="num">${Math.round(clamp(x, 0, 1) * 100)}</span></div>`).join("");
+  if ($("mito-bars").innerHTML !== html) $("mito-bars").innerHTML = html;
+  const pump = clamp(v.E / 80, 0, 1);
+  const outs = `<div><span>Temperature</span><b class="num">${v.TP.toFixed(1)}°F</b></div><div><span>Pulse</span><b class="num">${Math.round(v.HR)}</b></div>` +
+    `<div><span>Hydration</span><b class="num" style="color:var(${lvl(pump)[1]})">${pump > .75 ? "Good" : pump > .5 ? "Dry" : "Very dry"}</b></div>`;
+  if ($("outs").innerHTML !== outs) $("outs").innerHTML = outs;
+  $("tab-in").classList.toggle("on", v.ser - C.bg > 8);
+  const L = [[Math.min(1, C.reserve / 0.7), chainCols[0]], [Math.min(1, C.t4pool / 100), chainCols[1]], [Math.min(1, v.ser / 60), chainCols[2]],
+             [Math.min(1, v.T3 / 60), chainCols[3]], [v.E / 100, lvl(v.E / 100)[1]]];
+  L.forEach(([x, col], j) => {
+    const el = $("l" + (j + 1)), f = el.firstElementChild;
+    linkPos[j] += dt * (8 + 70 * x);
+    f.style.setProperty("--th", (2 + 8 * clamp(x, 0, 1)).toFixed(1) + "px");
+    el.style.setProperty("--fc", `var(${col || "--accent"})`);
+    f.style.opacity = (0.3 + 0.7 * clamp(x, 0, 1)).toFixed(2);
+    f.style.backgroundPosition = vertical.matches ? `0 ${linkPos[j].toFixed(1)}px` : `${linkPos[j].toFixed(1)}px 0`;
+  });
+}
+function renderStory() {
+  const sc = SCEN.find(x => x.id === st.scen), m = SIM.summary(O);
+  const [h, p] = sc ? [sc.title, sc.story] : st.custom ? [st.custom.title, st.custom.text] : ["Your settings", "A custom mix. Pick a symptom or situation above to compare."];
+  $("story").innerHTML = `<div><h4>${h}</h4><p>${p}</p></div>${vchip(m.verdict)}`;
+}
+
+// ======================================================================= charts
+const M = {l: 44, r: 84, t: 10, b: 26};
+const charts = [];
+function lineChart(host, opts) {
+  const c = {host, opts}; host.innerHTML = `<svg></svg><div class="tip"></div>`;
+  c.tip = host.querySelector(".tip");
+  host.addEventListener("pointermove", e => hover(c, e));
+  host.addEventListener("pointerleave", () => { c.tip.classList.remove("on"); c.hoverT = null; drawCursor(c); });
+  host.addEventListener("click", e => { const t = tFromEvent(c, e); if (t != null) { pause(); setTime(t); } });
+  charts.push(c); return c;
+}
+function tFromEvent(c, e) {
+  const r = c.host.getBoundingClientRect(), x = e.clientX - r.left, iw = c.w - M.l - M.r;
+  if (x < M.l - 4 || x > M.l + iw + 4) return null; return clamp((x - M.l) / iw * SIM.HOURS, 0, SIM.HOURS);
+}
+function render(c) {
+  const o = c.opts, w = c.host.clientWidth, h = o.h; if (!w) return;
+  c.w = w; const iw = w - M.l - M.r, ih = h - M.t - M.b;
+  const [yMin, yMax] = o.domain();
+  const X = t => M.l + t / SIM.HOURS * iw, Y = v => M.t + ih - (clamp(v, yMin, yMax) - yMin) / (yMax - yMin) * ih;
+  c.X = X; c.Y = Y;
+  const s = [`<svg viewBox="0 0 ${w} ${h}" height="${h}">`];
+  let start = 0;
+  for (let i = 1; i <= O.phase.length; i++) if (i === O.phase.length || O.phase[i] !== O.phase[start]) {
+    const b = BAND[O.phase[start]];
+    if (b) s.push(`<rect x="${X(O.t[start]).toFixed(1)}" y="${M.t}" width="${Math.max(1, X(O.t[i - 1] + SIM.DT) - X(O.t[start])).toFixed(1)}" height="${ih}" fill="var(${b})"/>`);
+    start = i;
+  }
+  for (const [na, nb] of NIGHTS) {
+    s.push(`<rect x="${X(na).toFixed(1)}" y="${M.t}" width="${(X(nb) - X(na)).toFixed(1)}" height="${ih}" fill="var(--night)"/>`);
+    if (X(nb) - X(na) > 50) s.push(`<text x="${((X(na) + X(nb)) / 2).toFixed(1)}" y="${M.t + 13}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--faint)">sleep</text>`);
+  }
+  const rb = o.refBand && o.refBand();
+  if (rb) s.push(`<rect x="${M.l}" width="${iw}" y="${Y(rb[1])}" height="${(Y(rb[0]) - Y(rb[1])).toFixed(1)}" fill="var(--g-good)" opacity=".14"/>` +
+    `<text x="${M.l + iw + 6}" y="${(Y(rb[1]) + Y(rb[0])) / 2 + 4}" font-size="11" font-weight="700" fill="var(--t-ok)">${rb[2]}</text>`);
+  for (const v of o.ticks()) {
+    s.push(`<line x1="${M.l}" x2="${M.l + iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v === yMin ? "" : 'stroke-dasharray="2 4"'}/>`);
+    s.push(`<text x="${M.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--faint)" class="num">${o.tickFmt(v)}</text>`);
+  }
+  for (let t = 0; t <= 48; t += 6) {
+    const lbl = t === 48 ? "48 h" : t % 24 === 0 ? `Day ${t / 24 + 1}` : fmtClock(t).replace(":00", "");
+    if (t === 24) s.push(`<line x1="${X(t)}" x2="${X(t)}" y1="${M.t}" y2="${M.t + ih}" stroke="var(--muted)" stroke-opacity=".35"/>`);
+    s.push(`<text x="${X(t)}" y="${h - 6}" text-anchor="${t === 0 ? "start" : t === 48 ? "end" : "middle"}" font-size="11" fill="var(--faint)" font-weight="${t % 24 === 0 ? 700 : 400}">${lbl}</text>`);
+  }
+  const ref = o.ref && o.ref();
+  if (ref) s.push(`<line x1="${M.l}" x2="${M.l + iw}" y1="${Y(ref[0])}" y2="${Y(ref[0])}" stroke="var(--t-rescue)" stroke-dasharray="5 4" stroke-opacity=".7"/><text x="${M.l + iw + 6}" y="${Y(ref[0]) + 4}" font-size="11" fill="var(--t-rescue)" font-weight="700">${ref[1]}</text>`);
+  if (o.doses) for (const d of [{on: st.d1 > 0, mcg: st.d1, time: st.d1t}, {on: st.d2on, mcg: st.d2, time: st.d2t}]) if (d.on && d.mcg > 0) for (const day of [0, 24]) {
+    const x = X(d.time + day);
+    s.push(`<path d="M${x} ${M.t + ih - 1} l-5 -8 h10 z" fill="var(--s-t3)"/>` + (day === 0 ? `<text x="${x + 7}" y="${M.t + ih - 4}" font-size="10.5" font-weight="700" fill="var(--muted)">${d.mcg} mcg T3</text>` : ""));
+  }
+  const ends = [];
+  for (const se of o.series()) {
+    const arr = O[se.key]; let d = "";
+    for (let i = 0; i < arr.length; i += 2) d += (i ? "L" : "M") + X(O.t[i]).toFixed(1) + " " + Y(arr[i]).toFixed(1);
+    s.push(`<path d="${d}" fill="none" stroke="var(${se.color})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`);
+    if (o.direct) ends.push({y: Y(arr.at(-1)), y0: Y(arr.at(-1)), se});
+  }
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+  for (const e of ends) s.push(`<circle cx="${M.l + iw}" cy="${e.y0}" r="3" fill="var(${e.se.color})"/><text x="${M.l + iw + 8}" y="${e.y + 4}" font-size="11.5" font-weight="650" fill="var(--muted)">${e.se.short}</text>`);
+  s.push(`<g class="cursor"></g></svg>`);
+  c.host.querySelector("svg").outerHTML = s.join("");
+  drawCursor(c);
+}
+function drawCursor(c) {
+  if (!c.X) return;
+  const g = c.host.querySelector(".cursor"), ih = c.opts.h - M.t - M.b;
+  const mk = (t, strong) => { const x = c.X(t);
+    let s = `<line x1="${x}" x2="${x}" y1="${M.t}" y2="${M.t + ih}" stroke="var(--ink)" stroke-opacity="${strong ? .55 : .22}" stroke-width="${strong ? 1.5 : 1}"/>`;
+    for (const se of c.opts.series()) s += `<circle cx="${x}" cy="${c.Y(lerp(O[se.key], t))}" r="${strong ? 5 : 4}" fill="var(${se.color})" stroke="var(--card)" stroke-width="2"/>`;
+    return s; };
+  g.innerHTML = mk(st.t, true) + (c.hoverT != null ? mk(c.hoverT, false) : "");
+}
+function hover(c, e) {
+  const t = tFromEvent(c, e); if (t == null) { c.tip.classList.remove("on"); return; }
+  c.hoverT = t; drawCursor(c);
+  c.tip.innerHTML = `<b>${fmtT(t)}</b>` + c.opts.series().map(se =>
+    `<div class="r"><span><i style="background:var(${se.color})"></i>${se.name}</span><span class="num">${se.fmt(lerp(O[se.key], t))}</span></div>`).join("") +
+    `<div class="r" style="margin-top:4px;color:var(--muted)"><span>State</span><span>${PHASES[O.phase[idxAt(t)]].label}</span></div>`;
+  const r = c.host.getBoundingClientRect(), x = e.clientX - r.left;
+  c.tip.style.left = clamp(x + 14, 0, r.width - 185) + "px"; c.tip.classList.add("on");
+}
+const pct = v => `${Math.round(v)}%`;
+let c1max = 100;
+lineChart($("c1"), {h: 260, direct: true, doses: true,
+  domain: () => [0, c1max], ticks: () => Array.from({length: c1max / 25 + 1}, (_, i) => i * 25), tickFmt: v => v + "%",
+  series: () => [{key: "t3", color: "--s-t3", name: "T3 in cells", short: "T3", fmt: pct},
+                 {key: "cort", color: "--s-cort", name: "Cortisol", short: "Cortisol", fmt: pct},
+                 {key: "fuel", color: "--s-fuel", name: "Fuel", short: "Fuel", fmt: pct}]});
+let c2mode = "temp";
+lineChart($("c2"), {h: 170,
+  domain: () => c2mode === "temp" ? [96.5, 99.5] : [50, 120],
+  ticks: () => c2mode === "temp" ? [96.5, 97.5, 98.5, 99.5] : [50, 70, 90, 110],
+  tickFmt: v => c2mode === "temp" ? v.toFixed(1) + "°" : v,
+  refBand: () => c2mode === "temp" ? [98.4, 98.6, "98.4–98.6°F"] : null,
+  ref: () => c2mode === "hr" ? [90, "90 bpm"] : null,
+  series: () => c2mode === "temp" ? [{key: "temp", color: "--s-line", name: "Temperature", short: "", fmt: v => v.toFixed(1) + "°F"}]
+                                   : [{key: "hr", color: "--s-line", name: "Pulse", short: "", fmt: v => Math.round(v) + " bpm"}]});
+$("c2-tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; c2mode = b.dataset.v;
+  document.querySelectorAll("#c2-tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("c2-title").textContent = c2mode === "temp" ? "Body temperature" : "Pulse"; render(charts[1]); });
+
+function renderTable() {
+  const rows = [];
+  for (let i = 0; i < O.t.length - 1; i += 12) rows.push(`<tr><td>${fmtT(O.t[i])}</td><td>${Math.round(O.t3[i])}%</td><td>${Math.round(O.cort[i])}%</td><td>${Math.round(O.fuel[i])}%</td><td>${Math.round(O.energy[i])}%</td><td>${O.temp[i].toFixed(1)}</td><td>${Math.round(O.hr[i])}</td><td>${PHASES[O.phase[i]].label}</td></tr>`);
+  $("tbl").innerHTML = `<table><thead><tr><th>Time</th><th>T3</th><th>Cortisol</th><th>Fuel</th><th>Energy</th><th>°F</th><th>Pulse</th><th>State</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+}
+function renderStrip() {
+  const segs = []; let start = 0;
+  for (let i = 1; i <= O.phase.length; i++) if (i === O.phase.length || O.phase[i] !== O.phase[start]) {
+    segs.push(`<i style="width:${((i - start) / O.phase.length * 100).toFixed(2)}%;background:var(${STRIP[O.phase[start]]});opacity:${O.phase[start] === "low" ? 1 : .85}"></i>`); start = i; }
+  $("strip").innerHTML = segs.join("");
+  $("nights").innerHTML = NIGHTS.map(([a, b]) => `<i style="left:${(a / 48 * 100).toFixed(2)}%;width:${((b - a) / 48 * 100).toFixed(2)}%"></i>`).join("");
+  const present = new Set(O.phase);
+  document.querySelectorAll("[data-band]").forEach(el => { el.hidden = !present.has(el.dataset.band); });
+}
+
+// ======================================================================= steps
+const STEPS = [
+  {k: "fumes", n: 1, h: "Low fuel", p: "Low cortisol leaves the tank nearly empty overnight.",
+   when: i => st.cortisol < 35 && st.d1 > 0 && O.t[i] < st.d1t && O.t[i] >= st.d1t - 3},
+  {k: "dose", n: 2, h: "Big push", p: "A T3 dose raises T3 fast. Cells speed up.",
+   when: i => st.d1 > 0 && O.t[i] >= st.d1t && O.t[i] < st.d1t + 2.5 && O.phase[i] !== "rescue" && O.phase[i] !== "crash"},
+  {k: "draining", n: 3, h: "Tank drains", p: "Fuel burns faster than cortisol can refill it.", when: i => O.phase[i] === "draining"},
+  {k: "rescue", n: 4, h: "Adrenaline", p: "Emergency fuel: racing heart, dry mouth, jittery.", when: i => O.phase[i] === "rescue"},
+  {k: "crash", n: 5, h: "Crash", p: "Nothing left. Tired and cold, sometimes for days.",
+   when: i => O.phase[i] === "crash" && (stepFirst.rescue == null || O.t[i] > stepFirst.rescue)},
+];
+let stepFirst = {};
+function renderSteps() {
+  stepFirst = {};
+  for (const s of STEPS) for (let i = 0; i < O.t.length; i++) if (s.when(i)) { stepFirst[s.k] = O.t[i]; break; }
+  $("steps").innerHTML = STEPS.map(s => { const never = stepFirst[s.k] == null;
+    return `<button class="step${never ? " never" : ""}" data-k="${s.k}"><span class="n">Step ${s.n}</span><h3>${s.h}</h3><p>${s.p}</p><span class="go">${never ? "Not in this situation" : fmtT(stepFirst[s.k]) + " →"}</span></button>`; }).join("");
+}
+$("steps").addEventListener("click", e => { const b = e.target.closest(".step"); if (!b) return;
+  if (b.classList.contains("never")) { applyScenario("crash", false); }
+  const t = stepFirst[b.dataset.k]; if (t != null) { pause(); setTime(t); }
+  document.querySelector(".stage").scrollIntoView({behavior: "smooth", block: "center"}); });
+function highlightStep() { const i = idxAt(st.t); let on = null; for (const s of STEPS) if (s.when(i)) on = s.k;
+  document.querySelectorAll(".step").forEach(b => b.classList.toggle("on", b.dataset.k === on)); }
+
+// ======================================================================= time / playback
+function setTime(t) { st.t = clamp(t, 0, SIM.HOURS); $("scrub").value = st.t; paintRange($("scrub")); charts.forEach(drawCursor); highlightStep(); drawScene(0); }
+function recompute() {
+  O = SIM.run(st); C = O.C;
+  c1max = Math.max(100, Math.ceil(Math.max(...O.t3) / 25) * 25);
+  syncControls(); charts.forEach(render); renderStrip(); renderSteps(); renderTable(); renderStory(); chainStatic(); highlightStep(); drawScene(0);
+}
+$("scrub").addEventListener("input", e => { pause(); setTime(+e.target.value); });
+function play() { if (st.t >= SIM.HOURS - 0.01) st.t = 0; st.playing = true; $("play").setAttribute("aria-label", "Pause"); $("play-i").innerHTML = '<path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/>'; }
+function pause() { st.playing = false; $("play").setAttribute("aria-label", "Play"); $("play-i").innerHTML = '<path d="M7 4.5v15l13-7.5z"/>'; }
+$("play").addEventListener("click", () => st.playing ? pause() : play());
+const SPEEDS = [1, 2, 4];
+$("speed").addEventListener("click", () => { st.speed = SPEEDS[(SPEEDS.indexOf(st.speed) + 1) % 3]; $("speed").textContent = st.speed + "×"; });
+document.addEventListener("keydown", e => { if (e.key === " " && !e.target.matches("input,button,summary,a")) { e.preventDefault(); st.playing ? pause() : play(); } });
+function frame(now) {
+  const dt = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 0; lastFrame = now;
+  if (st.playing) {
+    const nt = st.t + dt * st.speed;     // speed = simulated hours per second
+    if (nt >= SIM.HOURS) { setTime(SIM.HOURS); pause(); }
+    else { st.t = nt; $("scrub").value = nt; paintRange($("scrub")); charts.forEach(drawCursor); highlightStep(); }
+  }
+  drawScene(dt);
+  requestAnimationFrame(frame);
+}
+
+// ======================================================================= theme + boot
+(function theme() {
+  const root = document.documentElement;
+  try { const t = localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch (e) {}
+  $("theme").addEventListener("click", () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+  });
+})();
+renderGallery();
+renderFinder();
+if (genesFromReport) $("gene-from").hidden = false;
+recompute();
+setTime(6);
+let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => charts.forEach(render), 60); }).observe($("c1"));
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

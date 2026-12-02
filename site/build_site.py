@@ -24,7 +24,8 @@ it only holds public values:
              and the privacy wording on the page is updated to mention it.
   repo_url   Link used for the "free, open-source" credit.
   site_url   The live site's address, printed at the top of PDF exports and used for the
-             canonical link, social-preview tags and docs/sitemap.xml.
+             canonical link, social-preview tags and docs/sitemap.xml. A custom domain
+             (not *.github.io) is also written to docs/CNAME for GitHub Pages.
   verification  {"google": "...", "bing": "..."}: the content= values of the
              google-site-verification / msvalidate.01 meta tags that Google Search
              Console and Bing Webmaster Tools ask you to add. Empty values are skipped.
@@ -58,7 +59,49 @@ POS_CACHE = ROOT / "snp_positions_grch37.json"
 # 23andMe internal IDs -> the public rsID used to look up their position
 ID_ALIASES = {"i3002432": "rs1799963"}
 DEFAULT_REPO = "https://github.com/aimoony/thyroid-snp-check"
-DEFAULT_SITE = "https://aimoony.github.io/thyroid-snp-check/"
+DEFAULT_SITE = "https://thyroidmap.com/"
+
+# Shared by every page: the site shell (tokens, header, footer) and the "Support me" card
+SHELL_CSS = (SITE / "shell.css").read_text(encoding="utf-8").strip()
+SUPPORT_CSS = (SITE / "support.css").read_text(encoding="utf-8").strip()
+BRAND = "ThyroidMap"
+LOGO_SVG = ('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 6c-3 0-4 3-6 3S4 8 4 14s4 10 8 10c2 0 3-2 4-4 '
+            '1 2 2 4 4 4 4 0 8-4 8-10s-4-5-6-5-3-3-6-3z"/></svg>')
+MOON_SVG = '<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+SHARE_SVG = ('<svg class="ico" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/>'
+             '<circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>')
+# Theme toggle shared by every page: remembers the visitor's choice in this browser only.
+THEME_JS = ('(function(){var r=document.documentElement;try{var t=localStorage.getItem("theme");if(t)r.dataset.theme=t}catch(e){}'
+            'document.getElementById("theme").addEventListener("click",function(){var d=r.dataset.theme?r.dataset.theme==="dark":'
+            'matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=d?"light":"dark";'
+            'try{localStorage.setItem("theme",r.dataset.theme)}catch(e){}})})();')
+PAGES = [("report", "./", "Gene report", "Report"), ("sim", "energy-model.html", "Energy simulator", "Simulator")]
+
+
+def header_html(active, actions=""):
+    """The same header on every page: brand, section tabs, page actions and the theme toggle."""
+    current = ' aria-current="page"'
+    tabs = "".join(f'<a href="{href}"{current if key == active else ""}><span class="long">{long}</span>'
+                   f'<span class="short">{short}</span></a>' for key, href, long, short in PAGES)
+    return (f'<header class="site-head"><div class="in">\n'
+            f' <a class="brand" href="./" aria-label="{BRAND} home">{LOGO_SVG}<span>Thyroid<b>Map</b></span></a>\n'
+            f' <nav class="tabs" aria-label="Sections">{tabs}</nav>\n'
+            f' <div class="head-actions">{actions}<button class="icon-btn" id="theme" type="button" aria-label="Toggle dark mode" '
+            f'title="Toggle dark mode">{MOON_SVG}</button></div>\n'
+            f'</div></header>\n<script>{THEME_JS}</script>')
+
+
+def footer_html(cfg):
+    repo = html.escape(cfg.get("repo_url") or DEFAULT_REPO)
+    return (f'<footer class="site-foot"><p><b>{BRAND}</b> · free for non-commercial use (PolyForm Noncommercial) · '
+            f'<a id="repo-link2" href="{repo}" target="_blank" rel="noopener noreferrer">code on GitHub</a></p>'
+            f'<p>For education only, not medical advice. Your lab results matter more than any single gene or model.</p></footer>')
+
+
+def shell(page, cfg, active, actions=""):
+    return (page.replace("/*__SHELL_CSS__*/", SHELL_CSS)
+                .replace("<!--__HEADER__-->", header_html(active, actions))
+                .replace("<!--__FOOTER__-->", footer_html(cfg)))
 
 # Button icons (site/icons/*.svg) and the colour each brand mark is drawn in.
 ICON_COLORS = {"cashapp": "#00C244", "paypal": "#009CDE", "substack": "#FF6719"}
@@ -70,7 +113,7 @@ def icon(name):
         return ""
     svg = re.sub(r"<!--.*?-->|<title>.*?</title>", "", path.read_text(encoding="utf-8"), flags=re.S).strip()
     svg = re.sub(r"\s+", " ", svg)
-    attrs = 'class="ico" aria-hidden="true" focusable="false"'
+    attrs = 'class="sico" aria-hidden="true" focusable="false"'
     if name in ICON_COLORS:
         attrs += f' fill="{ICON_COLORS[name]}"'
     head, rest = svg.split(">", 1)  # only touch the opening <svg> tag
@@ -200,11 +243,13 @@ def features_html(data):
     ]]
     cards.append((f"{common} SNPs", "Common variants", "MTHFR, COMT, clotting, drug response and more."))
     cards.append(("CSV export", "Every thyroid-gene SNP", f"All SNPs your chip has in {len(data['genes'])} thyroid genes."))
-    return "".join(f'<div class="card feat"><div class="n">{html.escape(n)}</div><h3>{html.escape(h)}</h3>'
-                   f'<p>{html.escape(t)}</p></div>' for n, h, t in cards)
+    out = "".join(f'<div class="card feat"><div class="n">{html.escape(n)}</div><h3>{html.escape(h)}</h3>'
+                  f'<p>{html.escape(t)}</p></div>' for n, h, t in cards)
+    return out + ('<a class="card feat link" href="energy-model.html"><div class="n">Simulator</div><h3>Where energy gets stuck &rarr;</h3>'
+                  '<p>See how your genes, nutrients and cortisol play out over two days.</p></a>')
 
 
-def seo_html(cfg, data, page, path="", og_alt="Thyroid SNP Check: a free thyroid gene report from your DNA raw data"):
+def seo_html(cfg, data, page, path="", og_alt="ThyroidMap: a free thyroid gene report from your DNA raw data"):
     """Canonical link, social-preview (Open Graph / Twitter) tags, structured data and
     search-console verification tags, all derived from the page's own title/description."""
     base = data["site"]["url"]
@@ -215,7 +260,7 @@ def seo_html(cfg, data, page, path="", og_alt="Thyroid SNP Check: a free thyroid
     tags = [f'<link rel="canonical" href="{a(url)}">',
             '<meta name="robots" content="index,follow">',
             '<meta property="og:type" content="website">',
-            '<meta property="og:site_name" content="Thyroid SNP Check">',
+            f'<meta property="og:site_name" content="{BRAND}">',
             f'<meta property="og:title" content="{a(title)}">',
             f'<meta property="og:description" content="{a(desc)}">',
             f'<meta property="og:url" content="{a(url)}">']
@@ -235,7 +280,7 @@ def seo_html(cfg, data, page, path="", og_alt="Thyroid SNP Check: a free thyroid
             tags.append(f'<meta name="{name}" content="{a(code)}">')
     ld = {
         "@context": "https://schema.org", "@type": "WebApplication",
-        "name": title.split(" | ")[0] if path else "Thyroid SNP Check", "url": url, "description": desc,
+        "name": title.split(" · ")[0] if path else BRAND, "url": url, "description": desc,
         "applicationCategory": "HealthApplication", "operatingSystem": "Any (runs in a web browser)",
         "browserRequirements": "Requires JavaScript",
         "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
@@ -284,7 +329,9 @@ def build(cfg, analytics=True, seo=True):
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     page = (SITE / "template.html").read_text(encoding="utf-8")
     page = page.replace("/*__SNP_DATA__*/", payload).replace("<!--__DONATE__-->", support_html(cfg))
+    page = page.replace("/*__SUPPORT_CSS__*/", SUPPORT_CSS)
     page = page.replace("<!--__FEATURES__-->", features_html(data))
+    page = shell(page, cfg, "report")
     page = page.replace("<!--__SEO__-->", seo_html(cfg, data, page) if seo else "")
     used = None
     if analytics:
@@ -297,9 +344,9 @@ def build(cfg, analytics=True, seo=True):
 def build_simulator(cfg, data, analytics=True, seo=True):
     """The energy simulator page: no SNP data inside, only the shared SEO/analytics tags."""
     page = (SITE / "energy-model.html").read_text(encoding="utf-8")
-    # same support card as the report page; its icons get their own class because this
-    # page's .ico rule draws outline icons (fill:none) and would blank the brand logos
-    page = page.replace("<!--__DONATE__-->", support_html(cfg).replace('class="ico"', 'class="bico"'))
+    page = page.replace("<!--__DONATE__-->", support_html(cfg)).replace("/*__SUPPORT_CSS__*/", SUPPORT_CSS)
+    share = (f'<button class="icon-btn" data-share type="button" aria-label="Share this simulation" title="Share">{SHARE_SVG}</button>')
+    page = shell(page, cfg, "sim", share)
     page = page.replace("<!--__SEO__-->", seo_html(cfg, data, page, "energy-model.html",
                         "Thyroid energy simulator: where thyroid energy gets stuck") if seo else "")
     if analytics:
@@ -340,6 +387,13 @@ def main():
     (DOCS / "energy-model.html").write_text(sim, encoding="utf-8")
     base = data["site"]["url"]
     urls = [base, base.rstrip("/") + "/energy-model.html"]
+    # GitHub Pages custom domain: docs/CNAME holds the bare host (none for *.github.io)
+    host = re.sub(r"^https?://", "", base).split("/")[0]
+    cname = DOCS / "CNAME"
+    if host.endswith(".github.io"):
+        cname.unlink(missing_ok=True)
+    else:
+        cname.write_text(host, encoding="utf-8")   # no trailing newline, matching the file GitHub writes
     (DOCS / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

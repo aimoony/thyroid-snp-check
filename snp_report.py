@@ -416,7 +416,7 @@ def build_html(rows, apoe, region_hits, region_genes, stats, build, src, out):
 
     parts = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'>"
              f"<meta name='viewport' content='width=device-width,initial-scale=1'>"
-             f"<title>SNP Report</title><style>{CSS}</style></head><body><main>"]
+             f"<title>ThyroidMap report</title><style>{CSS}</style></head><body><main>"]
     parts.append("<h1>Genetic SNP Report — Thyroid &amp; Common Variants</h1>")
     parts.append(f"<p class='sub'>Source: {e(src.name)} · generated {dt.date.today():%d %b %Y} · "
                  f"reference build {e(build)}</p>")
@@ -524,6 +524,8 @@ def build_html(rows, apoe, region_hits, region_genes, stats, build, src, out):
                  "<p>Effect sizes for thyroid SNPs are small: DIO1/DIO2 variants shift average hormone "
                  "levels by a few percent, and autoimmunity SNPs raise relative, not absolute, risk. "
                  "This report is informational and is not medical advice.</p></div>")
+    parts.append("<p class='sub' style='margin-top:32px'>Made with ThyroidMap, a free tool: "
+                 "<a href='https://thyroidmap.com/'>thyroidmap.com</a></p>")
     parts.append("</main></body></html>")
     out.write_text("\n".join(parts), encoding="utf-8")
 

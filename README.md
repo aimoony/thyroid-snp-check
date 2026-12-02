@@ -1,9 +1,9 @@
-# Thyroid SNP Check
+# ThyroidMap
 
 Check consumer DNA raw data for thyroid-related and common SNPs, with plain-language
 explanations of each result. Free for non-commercial use.
 
-**Live site:** https://aimoony.github.io/thyroid-snp-check/
+**Live site:** https://thyroidmap.com/
 
 Supported files: 23andMe (v3–v5), AncestryDNA, MyHeritage, FamilyTreeDNA (Family Finder,
 including older and concatenated downloads), Living DNA, Genes for Good, tellmeGen and
@@ -34,6 +34,8 @@ visitor chooses to reveal it.
 | `snp_report.py` | Command-line version: builds an HTML report and CSVs locally |
 | `gene_coords_grch37.json` | Thyroid gene coordinates (GRCh37, from Ensembl) |
 | `site/template.html` | Website source |
+| `site/shell.css` | Shared design tokens, header, hero, buttons and footer, inlined into every page |
+| `site/support.css` | Styles for the "Support me" card, inlined into every page |
 | `site/energy-model.html` | Energy simulator: symptoms, known deficiencies and situations, played out over 48 hours |
 | `site/build_site.py` | Builds `site/index.html` from the template and database |
 | `site/config.example.json` | Template for `site/config.json` (donation links, analytics) |

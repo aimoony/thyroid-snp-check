@@ -12,6 +12,8 @@
 site/*
 !site/template.html
 !site/energy-model.html
+!site/support.css
+!site/shell.css
 !site/build_site.py
 !site/make_og_image.py
 !site/config.example.json
@@ -24,3 +26,4 @@ docs/*
 !docs/.nojekyll
 !docs/og-image.png
 !docs/sitemap.xml
+!docs/CNAME

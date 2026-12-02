@@ -44,7 +44,7 @@ def main():
     d = ImageDraw.Draw(img)
     d.rectangle([0, 0, W * S, 14 * S], fill=ACCENT)
     d.polygon(logo(72, 62, 2.4), fill=ACCENT)
-    d.text((158 * S, 70 * S), "Thyroid SNP Check", font=font(True, 38), fill=ACCENT)
+    d.text((158 * S, 70 * S), "ThyroidMap", font=font(True, 38), fill=ACCENT)
     y = 178
     for line in ("What does your DNA say", "about your thyroid?"):
         d.text((72 * S, y * S), line, font=font(True, 72), fill=INK)
@@ -57,6 +57,7 @@ def main():
     w = d.textlength(pill, font=f) / S
     d.rounded_rectangle([72 * S, 520 * S, (72 + w + 48) * S, 572 * S], radius=26 * S, fill=PILL)
     d.text(((72 + 24) * S, 546 * S), pill, font=f, fill=ACCENT, anchor="lm")
+    d.text(((W - 72) * S, 546 * S), "thyroidmap.com", font=font(True, 34), fill=INK, anchor="rm")
     OUT.parent.mkdir(exist_ok=True)
     img.resize((W, H), Image.LANCZOS).save(OUT, optimize=True)
     print(f"Wrote {OUT}")

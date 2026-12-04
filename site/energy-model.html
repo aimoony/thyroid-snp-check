@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mode="simple">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -164,7 +164,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .tab-in.on{background:color-mix(in srgb,var(--s-t3) 16%,transparent)}
 .outs{display:grid;gap:6px}
 .outs div{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);gap:6px}
-.outs div b{font-size:16px;color:var(--ink);font-weight:800}
+.outs div b{font-size:16px;color:var(--ink);font-weight:800}.outs div.ffr{flex-wrap:wrap}.outs div.ffr span{white-space:nowrap}.outs div b.ffw{font-size:13px;white-space:nowrap;margin-left:auto}
 .link{flex:0 0 30px;display:flex;align-items:center;justify-content:center;position:relative}
 .link .flow{width:100%;height:var(--th,6px);border-radius:99px;background-image:repeating-linear-gradient(90deg,var(--fc,var(--accent)) 0 7px,transparent 7px 15px);transition:height .3s}
 .link::after{content:"";position:absolute;right:-1px;width:0;height:0;border-left:7px solid var(--fc,var(--accent));border-top:6px solid transparent;border-bottom:6px solid transparent}
@@ -249,6 +249,16 @@ details.tbl summary{cursor:pointer;color:var(--accent);font-weight:650}
 .share-btn .ico{width:15px;height:15px}
 .shared-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:14px 0 0;padding:10px 14px;border-radius:14px;background:var(--b-ok);color:var(--t-ok);font-weight:650;font-size:14px}
 .shared-bar[hidden]{display:none}
+/* Simple / Detailed: one model, two levels of detail. Simple hides panels; it never changes the numbers. */
+.mode-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:22px 0 0}
+.mode-bar .hint{font-size:13.5px}
+html[data-mode="simple"] .adv,html[data-mode="detailed"] .simple-only{display:none!important}
+html[data-mode="simple"] .controls details.grp:not(.keep):not(.has-shown),html[data-mode="simple"] .controls details.grp:not(.keep) .field:not(.shown){display:none}
+html[data-mode="simple"] .notes{grid-template-columns:1fr}
+html[data-mode="simple"] .chain-wrap{padding:6px}html[data-mode="simple"] .story{margin-top:0;border:0;background:none}
+.more-set{display:block;margin:12px 0 2px;text-align:left;line-height:1.35}
+.more-view{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:12px;padding:14px 18px}
+.more-view p{margin:0;font-size:14px;color:var(--muted);flex:1 1 320px}.more-view b{color:var(--ink)}
 .share-dlg{border:0;padding:0;border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35);width:min(940px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:hidden}
 .share-dlg::backdrop{background:rgba(10,12,20,.55);backdrop-filter:blur(3px)}
 .sd-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 12px 20px;border-bottom:1px solid var(--line)}
@@ -328,6 +338,8 @@ details.tbl summary{cursor:pointer;color:var(--accent);font-weight:650}
 
 <div class="shared-bar" id="shared-bar" hidden><span>You're viewing a shared simulation. Everything below is set the way it was shared.</span><button class="btn-sm ghost" id="shared-reset">Start fresh</button></div>
 
+<div class="mode-bar"><div class="mini-tabs big" id="mode" role="group" aria-label="Level of detail"><button data-v="simple" aria-pressed="true">Simple</button><button data-v="detailed" aria-pressed="false">Detailed</button></div><span class="hint" id="mode-hint"></span></div>
+
 <h2>Start where you are</h2>
 <p class="h2sub">Work backwards from how you feel, start from what you already know, or browse common situations.</p>
 <div class="panel finder">
@@ -345,7 +357,7 @@ details.tbl summary{cursor:pointer;color:var(--accent);font-weight:650}
 <section class="lab" aria-label="Simulator">
  <aside class="panel controls" id="controls">
   <p class="ctl-head">Adjust the settings</p>
-  <details class="grp" open><summary>Medication</summary><div class="body">
+  <details class="grp keep" open><summary>Medication</summary><div class="body">
    <div class="seg seg5" id="rx" role="group" aria-label="Thyroid medication"><button data-v="none">None</button><button data-v="t4">T4</button><button data-v="ndt">NDT</button><button data-v="combo">T4 + T3</button><button data-v="t3">T3</button></div>
    <div class="field rx-field" id="f-none">
     <span class="hint">No thyroid medication, so energy depends on how much your own thyroid still works.</span>
@@ -429,6 +441,7 @@ details.tbl summary{cursor:pointer;color:var(--accent);font-weight:650}
     <span class="hint">After surgery or radioactive iodine. Even a damaged thyroid makes a little T3 itself; with none left, all T3 comes from pills or conversion.</span>
    </div>
   </div></details>
+  <button class="linkbtn more-set simple-only" data-mode-to="detailed" type="button">Show all settings: genes, nutrients, cortisol, stress &rarr;</button>
  </aside>
 
  <div class="lab-main">
@@ -486,7 +499,7 @@ details.tbl summary{cursor:pointer;color:var(--accent);font-weight:650}
 
     <circle id="glow" cx="380" cy="206" r="130" fill="url(#g-glow)" opacity="0"/>
     <g id="bolt" transform="translate(380 62)" opacity=".18"><path d="M6 -26 L-14 4 H-1 L-6 26 L14 -4 H1 Z" fill="var(--t-rescue)"/></g>
-    <text id="adr-l" class="t-cap" x="380" y="104" text-anchor="middle" font-size="10.5" font-weight="800" letter-spacing=".07em" fill="var(--t-rescue)" opacity=".5">ADRENALINE</text>
+    <text id="adr-l" class="t-cap" x="380" y="104" text-anchor="middle" font-size="10.5" font-weight="800" letter-spacing=".07em" fill="var(--t-rescue)" opacity=".5">FIGHT-OR-FLIGHT</text>
     <g transform="translate(332 112)"><rect width="96" height="5" rx="2.5" fill="var(--line)"/><rect id="store" width="96" height="5" rx="2.5" fill="var(--t-rescue)" opacity=".75"/></g>
     <text class="t-hide" x="380" y="130" text-anchor="middle" font-size="9.5" font-weight="750" fill="var(--faint)">BACKUP LEFT</text>
 
@@ -519,7 +532,7 @@ details.tbl summary{cursor:pointer;color:var(--accent);font-weight:650}
    <div class="chart" id="c0"></div>
    <p class="hint chart-foot">How energetic you'd feel. Everyone peaks mid-morning, dips a little after lunch and winds down by bedtime. Compare your line with the dashed one.</p>
   </div>
-  <div class="panel chart-card">
+  <div class="panel chart-card adv">
    <div class="chart-head"><h3>What's behind it</h3>
     <div class="legend">
      <span><i style="background:var(--s-t3)"></i>T3 in cells</span><span><i class="band" style="background:var(--s-t3);opacity:.22"></i>…made from T4</span><span><i style="background:var(--s-cort)"></i>Cortisol</span><span><i style="background:var(--s-fuel)"></i>Fuel</span>
@@ -529,21 +542,22 @@ details.tbl summary{cursor:pointer;color:var(--accent);font-weight:650}
    <p class="hint chart-foot">Not energy itself: these are the ingredients. T3 is the accelerator; fuel is the blood sugar that cortisol and meals supply. Energy (above) needs enough of both, plus oxygen and vitamins.</p>
    <div class="chart" id="c1"></div>
   </div>
-  <div class="panel chart-card">
+  <div class="panel chart-card adv">
    <div class="chart-head"><h3 id="c2-title">Body temperature</h3>
-    <div class="mini-tabs" id="c2-tabs"><button data-v="temp" aria-pressed="true">Temperature</button><button data-v="hr" aria-pressed="false">Pulse</button></div>
+    <div class="mini-tabs" id="c2-tabs"><button data-v="temp" aria-pressed="true">Temperature</button><button data-v="hr" aria-pressed="false">Pulse</button><button data-v="ff" aria-pressed="false">Fight-or-flight</button></div>
    </div>
    <div class="chart" id="c2"></div>
+   <p class="hint chart-foot" id="c2-foot">Green bands are targets some practitioners use (97.8–98.2°F on waking, 98.4–98.8°F in the daytime), not a normal range.</p>
    <details class="tbl"><summary>Show as a table</summary><div class="tbl-wrap" id="tbl"></div></details>
   </div>
  </div>
 </section>
 
-<h2>The energy chain</h2>
-<p class="h2sub">Each step at the moment shown above. Red marks where energy is getting stuck.</p>
+<h2 class="adv">The energy chain</h2>
+<p class="h2sub adv">Each step at the moment shown above. Red marks where energy is getting stuck.</p>
 <div class="panel chain-wrap">
- <div class="chain-head"><h3>From brain signal to energy</h3><span class="clockmini num" id="chain-clock"></span></div>
- <div class="chain" id="chain">
+ <div class="chain-head adv"><h3>From brain signal to energy</h3><span class="clockmini num" id="chain-clock"></span></div>
+ <div class="chain adv" id="chain">
   <div class="node" id="n-pit">
    <div class="nh"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><div><b>Brain signal</b><small>Pituitary</small></div></div>
    <div class="gauge"></div><div class="meta" data-k="meta"></div><div class="rb" data-k="rb"></div>
@@ -577,14 +591,15 @@ details.tbl summary{cursor:pointer;color:var(--accent);font-weight:650}
  </div>
  <div class="story" id="story"></div>
 </div>
+<div class="panel more-view simple-only"><p><b>Want the full picture?</b> Detailed view adds every setting, the T3, cortisol and fuel charts, temperature and pulse, and the step-by-step energy chain. Same model, more to look at.</p><button class="btn-sm" data-mode-to="detailed" type="button">Switch to Detailed</button></div>
 
-<h2>When the fuel runs out</h2>
-<p class="h2sub">A popular explanation for T3 &ldquo;crashes&rdquo;. It is debated, not established physiology. Click a step to see it.</p>
-<div class="steps" id="steps"></div>
+<h2 class="adv">When the fuel runs out</h2>
+<p class="h2sub adv">A popular explanation for T3 &ldquo;crashes&rdquo;. It is debated, not established physiology. Click a step to see it.</p>
+<div class="steps adv" id="steps"></div>
 
 <h2>About this model</h2>
 <div class="notes">
- <div class="panel">
+ <div class="panel adv">
   <h3>How it works</h3>
   <ul>
    <li><b>T4</b> lasts about a week in the blood, so dose changes take about 6 weeks to settle. It must be converted to T3. Selenium, zinc, iron, cortisol, inflammation, diet and DIO1/DIO2 genes each nudge how well; small gaps add up.</li>
@@ -592,6 +607,7 @@ details.tbl summary{cursor:pointer;color:var(--accent);font-weight:650}
    <li><b>Stress, illness, inflammation and eating very little</b> raise reverse T3, an inactive form. Whether it also blocks T3 in cells is debated.</li>
    <li><b>T3 pills</b> skip conversion. They peak in about 2–3 hours; part fades within hours, the rest over about a day.</li>
    <li><b>Cortisol</b> peaks about 45 minutes after waking and helps keep blood sugar up; thyroid hormone speeds its breakdown. The &ldquo;fuel tank, adrenaline, crash&rdquo; story is a popular explanation, not established physiology.</li>
+   <li><b>Fight-or-flight nerves</b> work harder when thyroid hormone is too low: blood noradrenaline rises (adrenaline itself stays about normal), which helps hold body heat and blood pressure. The heart and metabolism respond less to it, so the pulse stays slow. Nothing is &ldquo;used up&rdquo;, and &ldquo;adrenal fatigue&rdquo; isn't a recognised diagnosis. Too much thyroid hormone does the reverse: normal adrenaline, but cells over-respond.</li>
    <li><b>Temperature</b> is lowest on waking. Some practitioners aim for 97.8–98.2°F on waking and 98.4–98.8°F in the daytime. That's a target, not a normal range (healthy adults average about 97.9°F), and guidelines don't use temperature to diagnose thyroid problems.</li>
    <li><b>Energy</b> follows a daily body clock: slow on waking, best mid-morning, a small dip after lunch, winding down by bedtime. The model assumes sleep from 10 PM to 6:30 AM and meals at 7:30, 12:30 and 6:30. More T3 than a healthy level doesn't add energy; too much feels wired.</li>
    <li><b>Not modelled:</b> iodine; estrogen, pregnancy and the pill (raise T4 needs); medicines such as amiodarone, lithium, steroids and acid reducers. Biotin can distort thyroid tests: stop it 2–3 days before blood work.</li>
@@ -658,7 +674,9 @@ const SIM = (() => {
   const P = {b0: 2.6, b1: 26, d1: 0.065, d2: 0.0012, gear: 0.6,  // fuel supply (cortisol) and demand (T3 x engine)
     ad: 0.06, surgeDef: 1.0, sRec: 1, sRecSleep: 15,              // adrenaline: fuel it frees, trigger, store refill awake / asleep
     meal: 14, sleepAct: 0.6, restCut: 0.4, night: 0.35,           // meals, slower body in sleep, rest after a crash, overnight refill
-    jit: 0.5, enough: 80};                                        // too much T3 feels wired; T3 drive above "enough" adds no felt energy
+    jit: 0.5, enough: 80,                                         // too much T3 feels wired; T3 drive above "enough" adds no felt energy
+    naThy: 1.0, naStress: 0.4, naSleep: 0.65, naSurge: 1.2};      // fight-or-flight: rise with thyroid lack / stress, dip in sleep, adrenaline surge
+  const TREF = 40;                                                // a healthy thyroid's average T3 in cells on this scale
 
   const ironOf = f => clamp(0.5 + 0.5 * (f - 15) / 45, 0.45, 1);      // effects fade once ferritin is above ~60
 
@@ -743,12 +761,20 @@ const SIM = (() => {
     const C = chain(s);
     const dl = rawDoses(s);
     const n = Math.round(HOURS / DT) + 1, pre = Math.round(PRE / DT);
-    const o = {C, t: [], serum: [], t3: [], t3conv: [], cort: [], fuel: [], adr: [], store: [], hr: [], energy: [], engine: [], temp: [], phase: [], alert: []};
+    const o = {C, t: [], serum: [], t3: [], t3conv: [], cort: [], fuel: [], adr: [], ff: [], store: [], hr: [], energy: [], engine: [], temp: [], phase: [], alert: []};
     const R = C.reserve, cap = r => 40 + 60 * r;
     const gearCap = C.reserve * P.gear * smooth(C.reserve / 0.5);    // the gearbox needs reserve to shift up
     const meal = P.meal * (1 - 0.5 * C.diet);
     const fMorning = cap(R) * (0.3 + 0.6 * smooth(R / 0.6)) * (1 - 0.3 * C.diet);
-    let F = 0.85 * cap(R), A = 0, S = 100, surge = false, rest = 0;
+    // Fight-or-flight nerves (noradrenaline). With too little thyroid hormone the body runs them harder: blood noradrenaline is
+    // up to about double in untreated hypothyroidism, while adrenaline stays about normal and the heart and metabolism respond
+    // less (fewer beta receptors). It follows thyroid status over days, not hours, so it uses the day's average T3.
+    // Stress raises it too; eating very little turns it down.
+    let doseAvg = 0; for (let k = 0; k < 96; k++) doseAvg += doseCurve(k / 4, dl) / 96;
+    const lack = clamp(1 - (C.bg + doseAvg) * (1 - C.block) / TREF, 0, 1);
+    const tone = 100 * (1 + P.naThy * lack + P.naStress * C.stress) * (1 - 0.15 * C.diet);
+    o.lack = lack;
+    let F = 0.85 * cap(R), A = 0, S = 100, surge = false, rest = 0, nk = 1, slow = false;
     for (let i = -pre; i < n; i++) {
       const t = i * DT, h = ((t % 24) + 24) % 24, sleep = asleep(h);
       const conv = C.bg * (1 + 0.08 * Math.cos(2 * Math.PI * (h - 3) / 24));
@@ -773,10 +799,13 @@ const SIM = (() => {
       F = clamp(F + (base + P.ad * A - demand) * DT, 0, cap(R));
       if (sleep) F += (fMorning - F) * P.night * DT;                  // sleep restores the tank toward a morning level
       rest = clamp(rest + ((F < 6 ? 1 : 0) - rest) * (F < 6 ? 0.8 : 0.25) * DT, 0, 1);
-      if (i < 0) continue;
+      nk += ((sleep ? P.naSleep : 1) - nk) * 2 * DT;                  // the nerves quieten in sleep
       const ff = smooth(F / 22);
       const drive = 100 * (1 - Math.exp(-(T + 6) / 30));               // T3 drive saturates
       const eng = clamp(drive * C.thr * C.costim * (0.12 + 0.88 * ff) + 0.35 * A * (1 - ff), 0, 100);
+      // "sluggish" below about 88% of a healthy engine (the line the verdict uses), with a margin so it doesn't flicker
+      if (eng < 63) slow = true; else if (eng > 67) slow = false;
+      if (i < 0) continue;
       const over = Math.max(0, T - 95) * ff;
       // Felt energy = engine power x alertness for the time of day. Once there is enough T3, more doesn't feel better;
       // too much T3 or adrenaline feels wired, not energetic. Asleep it stays low unless something keeps you awake.
@@ -792,9 +821,9 @@ const SIM = (() => {
       else if (T >= 100 && F >= 15) phase = "over";
       else if (sleep) phase = "balanced";                              // asleep: nothing to flag
       else if (F < 35 && F < F0 - 1e-6) phase = "draining";
-      else if (eng < 50) phase = "low";
+      else if (slow) phase = "low";
       else phase = "balanced";
-      o.t.push(t); o.serum.push(serum); o.t3.push(T); o.t3conv.push(conv * (1 - C.block)); o.cort.push(100 * cort); o.fuel.push(F); o.adr.push(A);
+      o.t.push(t); o.serum.push(serum); o.t3.push(T); o.t3conv.push(conv * (1 - C.block)); o.cort.push(100 * cort); o.fuel.push(F); o.adr.push(A); o.ff.push(tone * nk + P.naSurge * A);
       o.store.push(S); o.hr.push(hr); o.energy.push(felt); o.engine.push(eng); o.temp.push(temp); o.phase.push(phase); o.alert.push(al);
     }
     return o;
@@ -826,7 +855,7 @@ const lerp = (arr, t) => { const x = t / SIM.DT, i = clamp(Math.floor(x), 0, arr
 const idxAt = t => clamp(Math.round(t / SIM.DT), 0, Math.round(SIM.HOURS / SIM.DT));
 const icon = p => `<svg class="ico" viewBox="0 0 24 24">${p}</svg>`;
 // Temperature targets: lowest on waking, should reach 98.4–98.8°F by late morning
-const TEMP_BANDS = [[5.5, 8.5, 97.8, 98.2, "waking"], [10, 22, 98.4, 98.8, "daytime target some use: 98.4–98.8°F (not a normal range)"], [29.5, 32.5, 97.8, 98.2, ""], [34, 46, 98.4, 98.8, ""]];
+const TEMP_BANDS = [[5.5, 8.5, 97.8, 98.2, "waking"], [10, 22, 98.4, 98.8, "daytime target"], [29.5, 32.5, 97.8, 98.2, ""], [34, 46, 98.4, 98.8, ""]];
 function tempStatus(t, f) {
   const h = ((t % 24) + 24) % 24;
   if (h >= 5 && h < 9) return f >= 97.8 ? ["in waking range", "--t-ok"] : ["below 97.8 on waking", "--t-drain"];
@@ -885,7 +914,7 @@ const GROUPS = [
     {id: "t4ok", title: "Working well", sub: "Good nutrients and cortisol", s: {},
      story: "A dose that covers your need, steadily turned into T3, so T3 barely changes through the day. Energy still follows the normal daily rhythm, just like a healthy thyroid."},
     {id: "t4low", title: "Under-replaced on T4", sub: "Dose below need (high TSH)", s: {fit: 65},
-     story: "The most common reason for feeling hypothyroid on T4. Needs change with weight, age, pregnancy and some medicines, and taking T4 with food or coffee cuts how much gets in. A high TSH shows it."},
+     story: "The most common reason for feeling hypothyroid on T4. Needs change with weight, age, pregnancy and some medicines, and taking T4 with food or coffee cuts how much gets in. A high TSH shows it. The body turns up its fight-or-flight nerves to cope, but cells respond less to them, so you feel cold and tired, not wired."},
     {id: "stacked", title: "Several small gaps", sub: "Low-ish nutrients + slow genes", s: {selenium: 30, zinc: 40, ferritin: 45, vitd: 30, ...SLOW},
      story: "No single gap is dramatic, but together they slow conversion enough to notice. This is where genes matter most."},
     {id: "genes", title: "Slow-converter genes", sub: "DIO1 + DIO2 variants", s: {...SLOW},
@@ -985,7 +1014,7 @@ function setGenes(g) {
   myGenes = {...myGenes, ...g}; Object.assign(st, g);
   try { sessionStorage.setItem("thyroidGenes", JSON.stringify({...myGenes, from: "manual"})); } catch (e) {}
   genesFromReport = false; $("gene-from").hidden = true;
-  renderGallery(); renderFinder(); recompute();
+  renderGallery(); renderFinder(); recompute(); reveal();
 }
 $("genes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; setGenes({[b.closest(".seg").dataset.g]: b.dataset.v}); });
 $("genes-reset").addEventListener("click", () => setGenes({...TYPICAL}));
@@ -993,7 +1022,7 @@ $("genes-reset").addEventListener("click", () => setGenes({...TYPICAL}));
 function applyScenario(id, scroll) {
   const sc = SCEN.find(x => x.id === id);
   Object.assign(st, scenState(sc), {scen: id, custom: null});
-  recompute();
+  recompute(); reveal();
   const fd = SIM.doses(st)[0]; setTime(fd ? Math.max(0, fd.time - 1) : 6);
   if (scroll) document.querySelector(".lab").scrollIntoView({behavior: "smooth", block: "start"});
   play();
@@ -1055,10 +1084,10 @@ const CAUSES = [
   {id: "cortisol", name: "Low cortisol", def: "Cortisol", why: "Cortisol keeps blood sugar up and helps thyroid hormone work. Vomiting, fainting or confusion with suspected low cortisol needs emergency care.",
    tests: "Early-morning blood cortisol with ACTH; if borderline, an ACTH stimulation test", set: {cortisol: 15},
    w: {dizzy: 3, salt: 3, crash: 2, slump: 2, anxious: 1, racing: 1, sleep: 1, dry: 1, tired: 2, mood: 1, infections: 1}},
-  {id: "lowt3", name: "Too little thyroid hormone", def: null, why: "Under-dosed, slow conversion, or a thyroid making less.",
+  {id: "lowt3", name: "Too little thyroid hormone", def: null, why: "Under-dosed, slow conversion, or a thyroid making less. The body turns up its fight-or-flight nerves to cope, which tightens blood vessels: cold hands and feet, sometimes higher blood pressure.",
    tests: "Free T3, free T4, TSH (on T4: blood drawn before your dose; on T3: note hours since the dose)", conv: true,
    set: () => ({none: {thyroid: 30}, t4: {fit: 65}, ndt: {fit: 65}, t3: {d1: 10, d2on: false}, combo: {fit: 65}})[treat],
-   w: {cold: 3, lowtemp: 3, tired: 3, weight: 3, constip: 3, skin: 3, hair: 2, fog: 2, mood: 2, slump: 2, aches: 1, nails: 1}},
+   w: {cold: 3, lowtemp: 3, tired: 3, weight: 3, constip: 3, skin: 3, hair: 2, fog: 2, mood: 2, slump: 2, aches: 1, nails: 1, anxious: 1, sleep: 1}},
   {id: "rt3", name: "Stress or illness", def: "Stress or illness", other: true, why: "Stress and illness turn more T4 into reverse T3, an inactive form, and less into T3.",
    tests: "Free T3 and free T4 (thyroid societies say reverse T3 tests are rarely useful)", set: {stress: 85},
    w: {tired: 2, lowtemp: 2, sleep: 2, cold: 1, weight: 1, fog: 1, anxious: 1}},
@@ -1077,7 +1106,7 @@ const slowGenes = () => GENES.some(g => myGenes[g.k] !== g.opts[0]);
 const causeSet = c => typeof c.set === "function" ? c.set() : (c.set || {});
 function applyCustom(changes, title, text) {
   Object.assign(st, BASE, myGenes, TREAT[treat], changes, {scen: null, custom: {title, text}});
-  recompute(); const fd = SIM.doses(st)[0]; setTime(fd ? Math.max(0, fd.time - 1) : 7);
+  recompute(); reveal(); const fd = SIM.doses(st)[0]; setTime(fd ? Math.max(0, fd.time - 1) : 7);
   document.querySelector(".lab").scrollIntoView({behavior: "smooth", block: "start"}); play();
 }
 function rankCauses() {
@@ -1197,7 +1226,7 @@ function drawScene(dt) {
   $("gear").setAttribute("transform", `translate(${380 + jit} ${206 + jit}) rotate(${gearAng.toFixed(1)})`);
   $("core").setAttribute("r", (64 + Eg / 3.5).toFixed(1));
   $("eng").textContent = `${Math.round(Eg)}% power`;
-  const a = A / 100;
+  const FF = lerp(O.ff, t), a = clamp((FF - 100) / 120, 0, 1);    // the bolt glows with the whole fight-or-flight signal
   $("bolt").setAttribute("opacity", (0.18 + 0.82 * a).toFixed(2));
   $("bolt").setAttribute("transform", `translate(${(380 + (a > .1 ? Math.sin(wavePh * 3) * a * 2 : 0)).toFixed(1)} 62) scale(${(1 + a * .25).toFixed(2)})`);
   $("adr-l").setAttribute("opacity", (0.5 + 0.5 * a).toFixed(2));
@@ -1213,19 +1242,20 @@ function drawScene(dt) {
   $("ro-tp").innerHTML = `<span style="color:var(${ts[1] === "--muted" ? "--ink" : ts[1]})">${TP.toFixed(1)}</span><small>°F</small>`;
   $("ro-tp").title = ts[0];
   $("ro-f").innerHTML = `${Math.round(F)}<small>%</small>`;
-  const bn = bottleneck(T3, F), key = ph + bn + ((t % 24) < 6.5 || (t % 24) > 22);
+  const comp = O.lack >= 0.15;                                    // too little thyroid hormone: the body is compensating
+  const bn = bottleneck(T3, F), key = ph + bn + ((t % 24) < 6.5 || (t % 24) > 22) + comp;
   if ($("phase").dataset.k !== key) {
     const Pp = PHASES[ph]; $("phase").dataset.k = key; $("phase").className = `phase ph-${ph}`;
     $("phase").innerHTML = icon(Pp.icon) + Pp.label;
     const night = (t % 24) < 6.5 || (t % 24) > 22;
-    const note = night && ph === "balanced" ? "Asleep. Sleep refills the fuel tank for the morning." : ph === "low" ? "The engine is running slow: cold, tired, foggy." : Pp.note;
+    const note = night && ph === "balanced" ? "Asleep. Sleep refills the fuel tank for the morning." : ph === "low" ? "The engine is running slow: cold, tired, foggy." + (comp && !night ? " The body turns up its fight-or-flight nerves to cope, but cells respond less to them." : "") : Pp.note;
     $("phase-note").innerHTML = `${note}${bn && ph !== "balanced" && ph !== "over" ? ` <b>Weakest link: ${bn}.</b>` : ""}`;
   }
-  drawChain(dt, {T3, F, E, Eg, HR, TP, ser, A});
+  drawChain(dt, {T3, F, E, Eg, HR, TP, ser, A, FF});
 }
 function bottleneck(T3, F) {
-  const drive = 1 - Math.exp(-(T3 + 6) / 30);
-  const c = [["too little T3 in cells", drive], ["fuel (cortisol)", Math.min(1, F / 22) * (0.5 + 0.5 * C.costim)],
+  const drive = Math.min(1, (1 - Math.exp(-(T3 + 6) / 30)) / 0.8);   // 1 = as much T3 drive as a healthy thyroid gives
+  const c = [["too little T3 in cells", drive], ["fuel (cortisol)", Math.min(1, F / 22) * C.costim],
              ["oxygen (iron, B12)", C.oxy], ["B vitamins & magnesium", C.cof]];
   c.sort((a, b) => a[1] - b[1]);
   return c[0][1] < 0.85 ? c[0][0] : "";
@@ -1294,7 +1324,8 @@ function drawChain(dt, v) {
   const pump = clamp(v.Eg / 80, 0, 1);
   const ts = tempStatus(st.t, v.TP);
   const outs = `<div><span>Temperature <small style="color:var(${ts[1]});font-weight:700">${ts[0]}</small></span><b class="num">${v.TP.toFixed(1)}°F</b></div><div><span>Pulse</span><b class="num">${Math.round(v.HR)}</b></div>` +
-    `<div><span>Energy</span><b class="num">${feltFmt(v.E, st.t)}</b></div>`;
+    `<div><span>Energy</span><b class="num">${feltFmt(v.E, st.t)}</b></div>` +
+    `<div class="ffr"><span>Fight-or-flight</span><b class="ffw">${ffWord(v.FF, v.A, st.t)}</b></div>`;
   if ($("outs").innerHTML !== outs) $("outs").innerHTML = outs;
   $("tab-in").classList.toggle("on", v.ser - C.bg > 8);
   const L = [[Math.min(1, C.reserve / 0.7), chainCols[0]], [Math.min(1, C.t4pool / 100), chainCols[1]], [Math.min(1, v.ser / 60), chainCols[2]],
@@ -1348,13 +1379,14 @@ function render(c) {
   }
   for (const [ba, bb, lo, hi, lbl] of (o.refBands && o.refBands()) || []) {
     s.push(`<rect x="${X(ba).toFixed(1)}" width="${(X(bb) - X(ba)).toFixed(1)}" y="${Y(hi)}" height="${(Y(lo) - Y(hi)).toFixed(1)}" rx="3" fill="var(--g-good)" opacity=".18"/>`);
-    if (lbl) s.push(`<text x="${(X(ba) + 4).toFixed(1)}" y="${Y(hi) - 5}" font-size="10.5" font-weight="700" fill="var(--t-ok)">${lbl}</text>`);
+    if (lbl) { const arr = O[o.series()[0].key]; let sum = 0, n = 0; for (let t = ba; t <= ba + 6; t += 0.5) { sum += lerp(arr, t); n++; }
+      s.push(`<text x="${(X(ba) + 4).toFixed(1)}" y="${sum / n <= hi + 0.05 ? Y(hi) - 5 : Y(lo) + 13}" font-size="10.5" font-weight="700" fill="var(--t-ok)">${lbl}</text>`); }
   }
   for (const v of o.ticks()) {
     s.push(`<line x1="${M.l}" x2="${M.l + iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v === yMin ? "" : 'stroke-dasharray="2 4"'}/>`);
     s.push(`<text x="${M.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--faint)" class="num">${o.tickFmt(v)}</text>`);
   }
-  for (let t = 0; t <= 48; t += iw < 420 ? 12 : 6) {               // fewer time labels on narrow screens
+  for (let t = 0; t <= 48; t += iw < 260 ? 24 : iw < 420 ? 12 : 6) {   // fewer time labels on narrow screens
     const lbl = t === 48 ? "48 h" : t % 24 === 0 ? `Day ${t / 24 + 1}` : fmtClock(t).replace(":00", "");
     if (t === 24) s.push(`<line x1="${X(t)}" x2="${X(t)}" y1="${M.t}" y2="${M.t + ih}" stroke="var(--muted)" stroke-opacity=".35"/>`);
     s.push(`<text x="${X(t)}" y="${h - 6}" text-anchor="${t === 0 ? "start" : t === 48 ? "end" : "middle"}" font-size="11" fill="var(--faint)" font-weight="${t % 24 === 0 ? 700 : 400}">${lbl}</text>`);
@@ -1410,6 +1442,14 @@ const pct = v => `${Math.round(v)}%`;
 // A healthy thyroid's day, drawn behind every energy line for comparison.
 const REF = SIM.run({...BASE, ...SCEN.find(x => x.id === "healthy").s}), REFM = SIM.summary(REF);
 const E_WORDS = {30: "Tired", 60: "OK", 90: "Great"};
+// the fight-or-flight signal in words, compared with a healthy thyroid at the same time of day
+const ffWord = (ff, A, t) => { const r = ff / lerp(REF.ff, t); return A >= 15 ? "adrenaline surge" : r >= 1.6 ? "high" : r >= 1.15 ? "turned up" : r <= 0.85 ? "turned down" : "normal"; };
+const ffPct = v => `${Math.round(v)}%`;
+const C2 = {
+  temp: {title: "Body temperature", foot: "Green bands are targets some practitioners use (97.8–98.2°F on waking, 98.4–98.8°F in the daytime), not a normal range."},
+  hr: {title: "Pulse", foot: ""},
+  ff: {title: "Fight-or-flight nerves", foot: "The body's alarm system: noradrenaline from nerves, plus adrenaline in an emergency. Too little thyroid hormone turns it up, which helps hold body heat and blood pressure. But the heart and metabolism respond less to it, so it shows up as cold hands and feet, not energy. It doesn't get used up."},
+};
 const feltFmt = (v, t) => SIM.asleep(((t % 24) + 24) % 24) && v < 12 ? "asleep" : pct(v);
 lineChart($("c0"), {h: 220, direct: true, doses: true, bands: false, domain: () => [0, 100], ticks: () => [0, 30, 60, 90], tickFmt: v => E_WORDS[v] || "",
   series: () => [{key: "energy", src: () => REF, color: "--muted", name: "Healthy thyroid", short: "Healthy", fmt: feltFmt, dash: true},
@@ -1421,22 +1461,30 @@ lineChart($("c1"), {h: 260, direct: true, doses: true, area: {key: "t3conv", col
                  {key: "cort", color: "--s-cort", name: "Cortisol", short: "Cortisol", fmt: pct},
                  {key: "fuel", color: "--s-fuel", name: "Fuel", short: "Fuel", fmt: pct}]});
 let c2mode = "temp";
-const c2chart = lineChart($("c2"), {h: 170,
-  domain: () => c2mode === "temp" ? [96.5, 99.5] : [50, 120],
-  ticks: () => c2mode === "temp" ? [96.5, 97.5, 98.5, 99.5] : [50, 70, 90, 110],
-  tickFmt: v => c2mode === "temp" ? v.toFixed(1) + "°" : v,
+const FF_TICKS = {50: "Calm", 100: "Normal", 150: "Raised", 200: "2×"};
+let ffMax = 180;
+const c2chart = lineChart($("c2"), {h: 170, get direct() { return c2mode === "ff"; },
+  domain: () => c2mode === "temp" ? [96.5, 99.5] : c2mode === "ff" ? [40, ffMax] : [50, 120],
+  ticks: () => c2mode === "temp" ? [96.5, 97.5, 98.5, 99.5] : c2mode === "ff" ? [50, 100, 150, 200].filter(v => v < ffMax) : [50, 70, 90, 110],
+  tickFmt: v => c2mode === "temp" ? v.toFixed(1) + "°" : c2mode === "ff" ? FF_TICKS[v] : v,
   refBands: () => c2mode === "temp" ? TEMP_BANDS : null,
   ref: () => c2mode === "hr" ? [90, "90 bpm"] : null,
-  series: () => c2mode === "temp" ? [{key: "temp", color: "--s-line", name: "Temperature", short: "", fmt: v => v.toFixed(1) + "°F"}]
+  series: () => c2mode === "ff" ? [{key: "ff", src: () => REF, color: "--muted", name: "Healthy thyroid", short: "Healthy", fmt: ffPct, dash: true},
+                                   {key: "ff", color: "--t-rescue", name: "You", short: "You", fmt: ffPct, fill: true}] :
+                c2mode === "temp" ? [{key: "temp", color: "--s-line", name: "Temperature", short: "", fmt: v => v.toFixed(1) + "°F"}]
                                    : [{key: "hr", color: "--s-line", name: "Pulse", short: "", fmt: v => Math.round(v) + " bpm"}]});
-$("c2-tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; c2mode = b.dataset.v;
-  document.querySelectorAll("#c2-tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
-  $("c2-title").textContent = c2mode === "temp" ? "Body temperature" : "Pulse"; render(c2chart); scheduleUrl(); });
+function setC2(mode) {
+  c2mode = C2[mode] ? mode : "temp";
+  document.querySelectorAll("#c2-tabs button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === c2mode));
+  $("c2-title").textContent = C2[c2mode].title; $("c2-foot").textContent = C2[c2mode].foot; $("c2-foot").hidden = !C2[c2mode].foot;
+  render(c2chart); scheduleUrl();
+}
+$("c2-tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setC2(b.dataset.v); });
 
 function renderTable() {
   const rows = [];
-  for (let i = 0; i < O.t.length - 1; i += 12) rows.push(`<tr><td>${fmtT(O.t[i])}</td><td>${Math.round(O.t3[i])}%</td><td>${Math.round(O.cort[i])}%</td><td>${Math.round(O.fuel[i])}%</td><td>${Math.round(O.energy[i])}%</td><td>${O.temp[i].toFixed(1)}</td><td>${Math.round(O.hr[i])}</td><td>${PHASES[O.phase[i]].label}</td></tr>`);
-  $("tbl").innerHTML = `<table><thead><tr><th>Time</th><th>T3</th><th>Cortisol</th><th>Fuel</th><th>Energy</th><th>°F</th><th>Pulse</th><th>State</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+  for (let i = 0; i < O.t.length - 1; i += 12) rows.push(`<tr><td>${fmtT(O.t[i])}</td><td>${Math.round(O.t3[i])}%</td><td>${Math.round(O.cort[i])}%</td><td>${Math.round(O.fuel[i])}%</td><td>${Math.round(O.energy[i])}%</td><td>${O.temp[i].toFixed(1)}</td><td>${Math.round(O.hr[i])}</td><td>${ffWord(O.ff[i], O.adr[i], O.t[i])}</td><td>${PHASES[O.phase[i]].label}</td></tr>`);
+  $("tbl").innerHTML = `<table><thead><tr><th>Time</th><th>T3</th><th>Cortisol</th><th>Fuel</th><th>Energy</th><th>°F</th><th>Pulse</th><th>Fight-or-flight</th><th>State</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
 }
 function renderStrip() {
   const segs = []; let start = 0;
@@ -1478,6 +1526,7 @@ function setTime(t) { st.t = clamp(t, 0, SIM.HOURS); $("scrub").value = st.t; pa
 function recompute() {
   O = SIM.run(st); C = O.C; FD = SIM.doses(st)[0] || null;
   c1max = Math.max(100, Math.ceil(Math.max(...O.t3) / 25) * 25);
+  ffMax = Math.max(180, Math.ceil((Math.max(...O.ff) + 10) / 20) * 20);
   const rel = SIM.summary(O).eDay / REFM.eDay;
   $("e-cmp").textContent = rel > 0.97 && rel < 1.03 ? "Daytime: like a healthy thyroid" : `Daytime: ${Math.round(rel * 100)}% of a healthy day`;
   syncControls(); charts.forEach(render); renderStrip(); renderSteps(); renderTable(); renderStory(); chainStatic(); highlightStep(); drawScene(0);
@@ -1521,6 +1570,7 @@ function shareUrl(withGenes = true, base = location.href.split("#")[0]) {
   const tab = document.querySelector('#ftabs [aria-pressed="true"]').dataset.v;
   if (tab !== "sym") h.set("tab", tab);
   if (c2mode !== "temp") h.set("c2", c2mode);
+  h.set("m", mode === "detailed" ? "d" : "s");
   if (!st.scen && st.custom) h.set("ct", st.custom.title.slice(0, 120));
   h.set("t", st.t.toFixed(1));
   return base + "#" + h.toString();
@@ -1553,7 +1603,7 @@ function loadShared(hash = location.hash) {
   genesFromReport = false;
   sharedView = true;
   const t = parseFloat(h.get("t"));
-  return {t: Number.isFinite(t) ? clamp(t, 0, SIM.HOURS) : 6, tab: h.get("tab"), c2: h.get("c2")};
+  return {t: Number.isFinite(t) ? clamp(t, 0, SIM.HOURS) : 6, tab: h.get("tab"), c2: h.get("c2"), m: h.get("m")};
 }
 
 // ---------------------------------------------------------------- share image (canvas, watermarked)
@@ -1570,6 +1620,19 @@ function wrapText(x, text, maxW) {
   const words = String(text).split(" "), lines = []; let line = "";
   for (const w of words) { const t = line ? line + " " + w : w; if (x.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
   if (line) lines.push(line); return lines;
+}
+// Share-image text never spills out of its box: shrink to fit, or cut at a sentence end.
+function fitFont(x, text, weight, size, maxW, min = 14) { do { x.font = FONT(weight, size); } while (x.measureText(text).width > maxW && --size >= min); }
+function clampLines(x, text, maxW, maxLines) {
+  const parts = String(text).replace(/([.!?])\s+/g, "$1\u0001").split("\u0001");
+  while (parts.length > 1 && wrapText(x, parts.join(" "), maxW).length > maxLines) parts.pop();   // whole sentences only
+  let lines = wrapText(x, parts.join(" "), maxW);
+  if (lines.length > maxLines) {
+    lines = lines.slice(0, maxLines); let l = lines[maxLines - 1];
+    while (l && x.measureText(l + "…").width > maxW) l = l.slice(0, -1);
+    lines[maxLines - 1] = l.replace(/[\s,;:.]+$/, "") + "…";
+  }
+  return lines;
 }
 function factorList(withGenes) {
   const f = [];
@@ -1605,24 +1668,24 @@ function drawShareImage(fmt, withGenes) {
   const sc = SCEN.find(s => s.id === st.scen);
   const title = sc ? sc.title : st.custom ? st.custom.title : "My thyroid energy simulation";
   x.font = FONT(800, 54); x.fillStyle = c("--ink");
-  for (const line of wrapText(x, title, CW).slice(0, 2)) { x.fillText(line, P, y + 46); y += 62; }
+  for (const line of clampLines(x, title, CW, 2)) { x.fillText(line, P, y + 46); y += 62; }
   const story = sc ? sc.story : st.custom ? st.custom.text : "";
   if (story && fmt !== "square") {
     x.font = FONT(500, 25); x.fillStyle = c("--muted");
-    for (const line of wrapText(x, story, CW).slice(0, fmt === "story" ? 4 : 2)) { x.fillText(line, P, y + 30); y += 36; }
+    for (const line of clampLines(x, story, CW, fmt === "story" ? 4 : 2)) { x.fillText(line, P, y + 30); y += 36; }
   }
   y += 22;
   // stats
   const last = m.crash > 0.5 ? ["Crashed", `${Math.round(m.crash)} h`] : m.rescue > 0.5 ? ["Adrenaline", `${Math.round(m.rescue)} h`] : ["Lowest fuel", `${Math.round(m.minFuel)}%`];
-  const stats = [["Result", VERDICT[m.verdict]], ["Daytime temp", `${m.tDay.toFixed(1)}°F`], ["Daytime energy", `${Math.round(m.eDay / REFM.eDay * 100)}% of healthy`], last];
+  const stats = [["Result", VERDICT[m.verdict]], ["Daytime temp", `${m.tDay.toFixed(1)}°F`], ["Energy vs. healthy", `${Math.round(m.eDay / REFM.eDay * 100)}%`], last];
   const sw = (CW - 3 * 16) / 4;
   stats.forEach(([label, val], i) => {
     const X = P + i * (sw + 16);
     x.fillStyle = i === 0 ? c(`--b-${m.verdict === "balanced" ? "ok" : m.verdict}`) : c("--card");
     rr(x, X, y, sw, 116, 18); x.fill(); x.strokeStyle = c("--line"); x.lineWidth = 2; x.stroke();
-    x.fillStyle = i === 0 ? c(`--t-${m.verdict === "balanced" ? "ok" : m.verdict}`) : c("--muted"); x.font = FONT(750, 18);
+    x.fillStyle = i === 0 ? c(`--t-${m.verdict === "balanced" ? "ok" : m.verdict}`) : c("--muted"); fitFont(x, label.toUpperCase(), 750, 18, sw - 40);
     x.fillText(label.toUpperCase(), X + 20, y + 36);
-    x.fillStyle = i === 0 ? c(`--t-${m.verdict === "balanced" ? "ok" : m.verdict}`) : c("--ink"); x.font = FONT(800, i === 0 ? 34 : 40);
+    x.fillStyle = i === 0 ? c(`--t-${m.verdict === "balanced" ? "ok" : m.verdict}`) : c("--ink"); fitFont(x, val, 800, i === 0 ? 34 : 40, sw - 40, 20);
     x.fillText(val, X + 20, y + 88);
   });
   y += 116 + 26;
@@ -1631,10 +1694,15 @@ function drawShareImage(fmt, withGenes) {
   const syms = [...pickedSym].map(k => ({t: SYM[k], k: "sym"}));
   x.font = FONT(650, 22);
   const layout = (items, maxLines) => { const out = []; let cx = 0, line = 0;
-    for (const it of items) { const w = x.measureText(it.t).width + 32;
+    for (const it of items) { const t = clampLines(x, it.t, CW - 32, 1)[0], w = x.measureText(t).width + 32;
       if (cx + w > CW && cx > 0) { line++; cx = 0; } if (line >= maxLines) break;
-      out.push({...it, x: cx, line, w}); cx += w + 10; }
-    return {out, lines: out.length ? line + 1 : 0}; };
+      out.push({...it, t, x: cx, line, w}); cx += w + 10; }
+    if (out.length < items.length) {
+      const more = () => ({t: `+${items.length - out.length} more`, k: "more"}), mw = () => x.measureText(more().t).width + 32;
+      while (out.length > 1 && out.at(-1).x + out.at(-1).w + 10 + mw() > CW) out.pop();
+      const l = out.at(-1); out.push({...more(), x: l.x + l.w + 10, line: l.line, w: mw()});
+    }
+    return {out, lines: out.length ? out.at(-1).line + 1 : 0}; };
   const fl = layout(chips, fmt === "square" ? 2 : 3), sl = layout(syms, fmt === "story" ? 3 : fmt === "square" ? 1 : 2);
   const chipsH = (fl.lines ? 34 + fl.lines * 54 : 0) + (sl.lines ? 34 + sl.lines * 54 : 0);
   const footH = 118, chainH = 190;
@@ -1644,11 +1712,14 @@ function drawShareImage(fmt, withGenes) {
   const showTemp = avail >= 520;
   const tempH = showTemp ? Math.max(230, Math.round(avail * 0.36)) : 0, chartH = showTemp ? avail - tempH - 20 : avail;
   // chart helper
-  const chart = (Y, h, ttl, series, dom, ticks, tfmt, band) => {
+  const bandAbove = (s, ba, lo, hi) => { const arr = (s.src || O)[s.key]; let sum = 0, n = 0;
+    for (let t = ba; t <= ba + 6; t += 0.5) { sum += lerp(arr, t); n++; } return sum / n <= hi + 0.05; };   // is the line at or under the band here?
+  const chart = (Y, h, ttl, series, dom, ticks, tfmt, band, note) => {
     x.fillStyle = c("--card"); rr(x, P, Y, CW, h, 22); x.fill(); x.strokeStyle = c("--line"); x.lineWidth = 2; x.stroke();
     const L = P + 70, R = P + CW - 26, T = Y + 62, B = Y + h - 44, iw = R - L, ih = B - T;
     const X = t => L + t / SIM.HOURS * iw, Yv = v => B - (clamp(v, dom[0], dom[1]) - dom[0]) / (dom[1] - dom[0]) * ih;
     x.font = FONT(750, 24); x.fillStyle = c("--ink"); x.fillText(ttl, P + 26, Y + 40);
+    if (note) { const tw = x.measureText(ttl).width; fitFont(x, note, 600, 19, CW - 52 - tw - 28); x.fillStyle = c("--muted"); x.textAlign = "right"; x.fillText(note, P + CW - 26, Y + 39); x.textAlign = "left"; }
     let lx = R; x.font = FONT(600, 19); x.textAlign = "right";
     for (const s of [...series].reverse()) { if (!s.name) continue; x.fillStyle = c("--muted"); x.fillText(s.name, lx, Y + 39); lx -= x.measureText(s.name).width + 10;
       x.fillStyle = c(s.color); x.fillRect(lx - 22, Y + 30, 22, 5); lx -= 42; }
@@ -1672,12 +1743,14 @@ function drawShareImage(fmt, withGenes) {
     x.strokeStyle = c("--muted"); x.globalAlpha = 0.4; x.beginPath(); x.moveTo(X(24), T); x.lineTo(X(24), B); x.stroke(); x.globalAlpha = 1;
     for (const s of series) { const arr = (s.src || O)[s.key]; x.strokeStyle = c(s.color); x.lineWidth = s.dash ? 3 : 4.5; x.lineJoin = "round"; x.lineCap = "round"; x.setLineDash(s.dash ? [10, 8] : []); x.beginPath();
       for (let i = 0; i < arr.length; i += 2) { const px = X(O.t[i]), py = Yv(arr[i]); i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); x.setLineDash([]); }
-    for (const [ba, , , hi, lbl] of band || []) if (lbl) { x.fillStyle = c("--t-ok"); x.font = FONT(700, 16); x.fillText(lbl, X(ba) + 4, Yv(hi) - 8); }
+    for (const [ba, bb, lo, hi, lbl] of band || []) if (lbl) { x.fillStyle = c("--t-ok"); x.font = FONT(700, 16);
+      const lw = x.measureText(lbl).width, lx0 = lw > X(bb) - X(ba) - 8 ? Math.min(X(ba), R - lw) : X(ba) + 4;
+      x.fillText(lbl, lx0, bandAbove(series[0], ba, lo, hi) ? Yv(hi) - 8 : Yv(lo) + 20); }
   };
   chart(y, chartH, "Energy over 48 hours", [{key: "energy", src: REF, color: "--muted", name: "Healthy thyroid", dash: true}, {key: "energy", color: "--accent", name: "You"}],
     [0, 100], [0, 30, 60, 90], v => E_WORDS[v] || "");
   y += chartH + 20;
-  if (showTemp) { chart(y, tempH, "Body temperature", [{key: "temp", color: "--s-line", name: ""}], [96.5, 99.5], [97, 98, 99], v => v.toFixed(0) + "°F", TEMP_BANDS); y += tempH + 24; }
+  if (showTemp) { chart(y, tempH, "Body temperature", [{key: "temp", color: "--s-line", name: ""}], [96.5, 99.5], [97, 98, 99], v => v.toFixed(0) + "°F", TEMP_BANDS, "Green: targets some use (98.4–98.8°F daytime), not a normal range"); y += tempH + 24; }
   // energy chain (daytime averages)
   if (showChain) {
     x.fillStyle = c("--card"); rr(x, P, y, CW, chainH, 22); x.fill(); x.strokeStyle = c("--line"); x.lineWidth = 2; x.stroke();
@@ -1698,7 +1771,7 @@ function drawShareImage(fmt, withGenes) {
     y += chainH + 24;
   }
   // chips
-  const CHIP = {info: ["--b-low", "--t-low"], gene: ["--b-drain", "--t-drain"], warn: ["--b-drain", "--t-drain"], bad: ["--b-crash", "--t-crash"], sym: ["--b-rescue", "--t-rescue"]};
+  const CHIP = {more: ["--line", "--muted"], info: ["--b-low", "--t-low"], gene: ["--b-drain", "--t-drain"], warn: ["--b-drain", "--t-drain"], bad: ["--b-crash", "--t-crash"], sym: ["--b-rescue", "--t-rescue"]};
   const drawChips = (label, l) => {
     if (!l.lines) return;
     x.font = FONT(800, 18); x.fillStyle = c("--muted"); x.fillText(label, P, y + 20); y += 34;
@@ -1793,6 +1866,38 @@ $("sd-native").addEventListener("click", async () => {
 });
 $("shared-reset").addEventListener("click", () => { history.replaceState(null, "", location.href.split("#")[0]); location.reload(); });
 
+// ======================================================================= Simple / Detailed
+// One model, two levels of detail. Simple hides panels and settings; it never changes what the model computes.
+let mode = "simple";
+const MODE_HINT = {simple: "The essentials. Switch to Detailed for every setting and chart.", detailed: "Every setting, chart and step. Switch to Simple for just the essentials."};
+// In Simple, a setting outside Medication shows only when the situation on screen changed it, so a result never points at
+// something hidden. Worked out when a situation is applied, not while a slider moves, so nothing vanishes mid-drag.
+function reveal() {
+  document.querySelectorAll(".controls details.grp:not(.keep)").forEach(g => {
+    g.querySelectorAll(".field").forEach(f => {
+      const inp = f.querySelector("input");
+      f.classList.toggle("shown", f.id === "genes" ? genesFromReport || GENES.some(x => st[x.k] !== x.opts[0]) :
+        inp.type === "checkbox" ? !!st[inp.id] : st[inp.id] !== BASE[inp.id]);
+    });
+    g.classList.toggle("has-shown", !!g.querySelector(".field.shown"));
+  });
+}
+function setMode(m, save) {
+  mode = m === "detailed" ? "detailed" : "simple";
+  document.documentElement.dataset.mode = mode;
+  document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === mode));
+  $("mode-hint").textContent = MODE_HINT[mode];
+  if (save) try { localStorage.setItem("simMode", mode); } catch (e) { /* storage blocked: the choice lasts for this visit */ }
+  reveal(); foldControls(); charts.forEach(render); scheduleUrl();
+}
+$("mode").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setMode(b.dataset.v, true); });
+document.querySelectorAll("[data-mode-to]").forEach(b => b.addEventListener("click", () => {
+  setMode(b.dataset.modeTo, true); document.querySelector(".lab").scrollIntoView({behavior: "smooth", block: "start"}); }));
+// narrow screens show the simulator first and fold the settings; wide screens, and the few settings Simple shows, stay open
+const narrowMq = matchMedia("(max-width:960px)");
+const foldControls = () => document.querySelectorAll(".controls details.grp").forEach(d => { d.open = !narrowMq.matches || mode === "simple"; });
+narrowMq.addEventListener("change", foldControls);
+
 // ======================================================================= theme + boot
 const shared = loadShared();
 renderGallery();
@@ -1800,16 +1905,14 @@ renderFinder();
 if (shared) {
   $("shared-bar").hidden = false;
   if (shared.tab) { const b = document.querySelector(`#ftabs [data-v="${shared.tab}"]`); if (b) b.click(); }
-  if (shared.c2 === "hr") document.querySelector('#c2-tabs [data-v="hr"]').click();
+  if (shared.c2 === "hr" || shared.c2 === "ff") setC2(shared.c2);
 } else if (genesFromReport) $("gene-from").hidden = false;
 recompute();
 setTime(shared ? shared.t : 6);
+// a shared link opens the way it was shared (links from before the switch existed were all detailed); otherwise the visitor's last choice
+let savedMode = null; try { savedMode = localStorage.getItem("simMode"); } catch (e) {}
+setMode(shared ? (shared.m === "s" ? "simple" : "detailed") : savedMode === "detailed" ? "detailed" : "simple", false);
 urlLive = true;
-// narrow screens show the simulator first and fold the settings; wide screens keep them open
-const narrowMq = matchMedia("(max-width:960px)");
-const foldControls = () => document.querySelectorAll(".controls details.grp").forEach(d => { d.open = !narrowMq.matches; });
-foldControls();
-narrowMq.addEventListener("change", foldControls);
 let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => charts.forEach(render), 60); }).observe($("c1"));
 requestAnimationFrame(frame);
 </script>
